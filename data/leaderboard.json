@@ -702,7 +702,7 @@
         "key": "deepseek-v4-1-flash-opencode-go",
         "lab": "DeepSeek",
         "model": "deepseek-v4.1-flash",
-        "name": "DeepSeek V4.1 Flash 1214 (opencode-go)",
+        "name": "DeepSeek V4.1 Flash 1214",
         "provider": "opencode-go"
       },
       "n_tasks": 55,

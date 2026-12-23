@@ -207,7 +207,7 @@ notes = "Z.ai frontier model routed through opencode-go; runs at high effort for
 
 [[models]]
 key = "deepseek-v4-1-flash-opencode-go"
-name = "DeepSeek V4.1 Flash 1214 (opencode-go)"
+name = "DeepSeek V4.1 Flash 1214"
 lab = "DeepSeek"
 provider = "opencode-go"
 model = "deepseek-v4.1-flash"

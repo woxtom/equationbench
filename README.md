@@ -93,7 +93,7 @@ over all tasks. Cost and tokens do not affect rank.
 | 1 | [GPT-6 Astra](runs/provisional/2026-10/astra/openai-gpt-6-astra-high) | high | Provisional | 10.48 (10.48–10.48) | 18/25 | 100% | 515k | $22.70 | CI is degenerate: every scoring-level task passed or failed, so the task bootstrap has no variance; monotone plateau inferred at levels [1, 2, 3, 4, 5, 6, 7] |
 | 2 | [GPT-6.1 Sol](runs/provisional/2026-10/high/openai-gpt-6-1-sol-core5) | high | Provisional | 10.24 (9.74–10.48) | 29/40 | 90% | 567k | $5.06* | 4 provider timeout(s); monotone plateau inferred at levels [1, 2, 3, 4]; cost excludes 4 call(s) with no cost record |
 | 3 | [GPT-6.1 Terra](runs/official/2026-10/openai-gpt-6-1-terra) | max | Official | 10.09 (9.79–10.38) | 57/75 | 100% | 1.41M | $6.45 |  |
-| 4 | [DeepSeek V4.1 Flash 1214 (opencode-go)](runs/provisional/2026-10/high/deepseek-v4-1-flash-opencode-go) | max | Provisional | 10.00 (9.41–10.49) | 48/55 | 100% | 4.41M | $2.61 | nonzero success at the shared horizon; consider extending it |
+| 4 | [DeepSeek V4.1 Flash 1214](runs/provisional/2026-10/high/deepseek-v4-1-flash-opencode-go) | max | Provisional | 10.00 (9.41–10.49) | 48/55 | 100% | 4.41M | $2.61 | nonzero success at the shared horizon; consider extending it |
 | 5 | [DeepSeek V4.1 Flash](runs/official/2026-10/deepseek-v4-1-flash) | max | Official | 9.58 (9.18–9.99) | 52/75 | 100% | 7.54M | $8.91 |  |
 | 6 | [Muse Spark 1.3 Contributor](runs/provisional/2026-10/high/meta-muse-spark-1-3-contributor) | high | Provisional | 9.29 (8.88–9.49) | 44/55 | 100% | 2.56M | $0.51 |  |
 | 7 | [DeepSeek V4.1 Flash](runs/provisional/2026-10/high/deepseek-v4-1-flash) | high | Provisional | 9.29 (8.69–9.79) | 27/50 | 100% | 4.49M | $5.28 | monotone plateau inferred at levels [1, 2, 3, 4] |
