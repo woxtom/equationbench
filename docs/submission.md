@@ -53,7 +53,7 @@ The second command makes provider calls. Adjust the example USD limit before
 running. It counts recorded costs, including cached results. In-flight requests
 can finish over budget. A successful call without a price stops a capped run.
 Resume with the same command to retry infrastructure failures and missing tasks.
-Keep unsuccessful model answers. Avoid `--force`, which replaces cached results.
+Keep unsuccessful model answers. Output-limit stops count as wrong and stay cached. Avoid `--force`, which replaces cached results.
 
 ## 4. Validate and submit
 

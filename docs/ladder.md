@@ -1,6 +1,6 @@
 # The Linear Ladder and EQB Score
 
-**Version:** ladder v1 · scoring v3.0 · public horizon: L11
+**Version:** ladder v1 · scoring v3.1 · public horizon: L11
 
 The ladder is open-ended; each published comparison has one shared scoring
 horizon. Implementation: `src/equationbench/ladder.py`, `area.py`, and
@@ -180,9 +180,18 @@ uv run eqb build-leaderboard --check
 - Require at least 3 valid trials at every observed scoring level.
 - Official rows require a complete run, valid regenerated hash, direct provider,
   max effort, and 100% valid coverage. Provisional rows require at least 90%.
-- Provider errors, timeouts, and missing responses are excluded from per-level
-  accuracy and reduce coverage. Wrong answers, refusals, and unparseable model
-  answers count as failures. Preserve the existing infrastructure classifications.
+- Starting with scoring v3.1, an explicit output-limit stop (`length`,
+  `max_tokens` or `max_output_tokens`, case insensitive) is a valid wrong answer.
+  This applies even to an empty assistant message or a parseable partial answer.
+  No automatic retry is allowed. Token counts alone do not establish truncation.
+- Wrong answers, refusals and unparseable responses also count as failures.
+  Timeouts, provider faults and missing responses reduce coverage and are
+  excluded from level accuracy.
+- Rebuilding applies this rule to historical predictions in memory. If an
+  incomplete receipt contains the full bank and its only provider errors
+  were output caps, it can now be complete. The usual timeout and coverage
+  rules still apply. `recorded_status` preserves the original status.
+  Aborted, running and partial receipts cannot become complete this way.
 - Cost/context stops do not imply failure at untested levels.
 - `--horizon` is available for experiments; the published builder always uses
   the season's shared horizon. A custom-horizon score is not comparable.

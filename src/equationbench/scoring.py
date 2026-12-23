@@ -18,6 +18,7 @@ from .types import Completion, Prediction, Task
 class ScoreSummary:
     n: int
     correct: int
+    output_capped: int
     accuracy: float
     by_level: dict[str, dict[str, float | int]]
     status_counts: dict[str, int]
@@ -35,6 +36,18 @@ class ScoreSummary:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+def scored_status(recorded: str, predictions: Sequence[Prediction], expected: int) -> str:
+    """Recover complete banks marked incomplete solely by pre-v3.1 cap errors."""
+    if (
+        recorded == "incomplete"
+        and len(predictions) == expected
+        and any(p.output_capped for p in predictions)
+        and not any(p.parse_status == "provider_error" for p in predictions)
+    ):
+        return "complete"
+    return recorded
 
 
 def prediction_cost(prediction: Prediction | Completion) -> float | None:
@@ -83,6 +96,7 @@ def score_predictions(predictions: Iterable[Prediction], tasks: Sequence[Task]) 
     return ScoreSummary(
         n=len(tasks),
         correct=correct,
+        output_capped=sum(p.output_capped for p in matched),
         accuracy=correct / len(tasks) if tasks else 0.0,
         by_level=by_level,
         status_counts=dict(status_counts),

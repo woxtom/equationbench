@@ -78,7 +78,7 @@ process.stdin.on("end", async () => {
   const freeChart = nodes.get("chart-cost").innerHTML;
   assert.ok(freeChart.includes("$0") && freeChart.includes("<circle"));
   assert.ok(!freeChart.includes("NaN") && !freeChart.includes("Infinity"));
-  assert.ok(nodes.get("meta").textContent.includes("scoring v3.0"));
+  assert.ok(nodes.get("meta").textContent.includes("scoring v3.1"));
   assert.ok(nodes.get("meta").textContent.includes("horizon L11"));
 });
 """

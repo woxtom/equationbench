@@ -22,7 +22,13 @@ from .ladder import (
     ladder_manifest,
     size_for_level,
 )
-from .ladder_run import area_from_predictions, bundle_from_receipt, checked_predictions, run_ladder
+from .ladder_run import (
+    area_from_predictions,
+    bundle_from_receipt,
+    checked_predictions,
+    run_ladder,
+    write_scores,
+)
 from .leaderboard import (
     CSV_OUT,
     JSON_OUT,
@@ -34,8 +40,8 @@ from .leaderboard import (
     write_outputs,
 )
 from .providers import ProviderError, load_models, models_by_key
-from .runner import slugify
-from .scoring import score_predictions
+from .runner import RunResult, slugify
+from .scoring import score_predictions, scored_status
 from .types import Level, normalize_level
 
 app = typer.Typer(
@@ -478,47 +484,30 @@ def score_command(
     if run_json.get("dataset", {}).get("dataset_sha256") != bundle.manifest["dataset_sha256"]:
         console.print("[red]Dataset hash does not match the regenerated task bank.[/red]")
         raise typer.Exit(2)
-    selected_ids = set(run_json["dataset"]["selected_tasks"])
-    tasks = [task for task in bundle.tasks if task.task_id in selected_ids]
+    tasks = bundle.tasks
+    if set(run_json["dataset"]["selected_tasks"]) != {t.task_id for t in tasks}:
+        console.print("[red]Task selection does not match the regenerated bank.[/red]")
+        raise typer.Exit(2)
     try:
-        pred_by_id = checked_predictions(run, tasks, run_json["model"]["key"])
-    except ValueError as exc:
-        console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(2) from exc
-    selected_predictions = [pred_by_id[t.task_id] for t in tasks if t.task_id in pred_by_id]
-    summary = score_predictions(selected_predictions, tasks)
-    try:
+        by_id = checked_predictions(run, tasks, run_json["model"]["key"])
+        predictions = [by_id[t.task_id] for t in tasks if t.task_id in by_id]
         eqb = area_from_predictions(
-            selected_predictions, tasks, bootstrap_replicates=bootstrap, horizon=horizon
-        ).to_dict()
+            predictions, tasks, bootstrap_replicates=bootstrap, horizon=horizon
+        )
     except ValueError as exc:
         console.print(f"[red]Cannot score this receipt: {exc}[/red]")
         raise typer.Exit(2) from exc
-    updated = {
-        **run_json,
-        "score": summary.to_dict(),
-        "summary": summary.to_dict(),
-        "eqb": eqb,
-    }
-    updated.pop("frontier", None)
-    (run / "summary.json").write_text(
-        json.dumps(updated, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
+    result = RunResult(
+        run_id=run_json["run_id"],
+        run_dir=run,
+        summary=score_predictions(predictions, tasks),
+        predictions=predictions,
+        status=scored_status(run_json["status"], predictions, len(tasks)),
+        aborted_reason=run_json.get("aborted_reason"),
+        metadata=run_json,
     )
-    (run / "eqb.json").write_text(
-        json.dumps(
-            {
-                "eqb": eqb,
-                "status": run_json.get("status"),
-                "dataset_sha256": bundle.manifest["dataset_sha256"],
-            },
-            indent=2,
-            sort_keys=True,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-    console.print_json(json.dumps(eqb, indent=2))
+    write_scores(result, bundle, eqb)
+    console.print_json(json.dumps(eqb.to_dict(), indent=2))
     console.print(f"[green]Updated {run / 'summary.json'}[/green]")
 
 

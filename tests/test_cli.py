@@ -65,7 +65,7 @@ def test_score_rescores_a_ladder_receipt(tmp_path):
     assert result.exit_code == 0, result.output
     summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
     assert summary["eqb"]["score"] == pytest.approx(9.581826687639762)
-    assert summary["eqb"]["scoring_version"] == "3.0"
+    assert summary["eqb"]["scoring_version"] == "3.1"
     assert "frontier" not in summary
     assert json.loads((run / "eqb.json").read_text())["eqb"] == summary["eqb"]
     assert summary["score"]["n"] == 75
@@ -230,3 +230,22 @@ def test_parallel_models_keep_separate_receipts_and_efforts(tmp_path, monkeypatc
         assert receipt["status"] == "complete"
     for bad in (["--out", "x"], ["-m", keys[0]], ["--max-cost", "-1"], ["--all"]):
         assert runner.invoke(app, [*args, *bad, "--dry-run"]).exit_code == 2
+
+
+def test_rescoring_migrates_capped_receipts_without_editing_predictions(tmp_path):
+    source = ROOT / "runs/provisional/2026-10/high/zai-glm-5-3-fullgrid"
+    run = tmp_path / "old-run"
+    shutil.copytree(source, run)
+    before = {p: (run / p).read_bytes() for p in ("run.json", "predictions.jsonl")}
+    result = CliRunner().invoke(app, ["score", "-r", str(run), "--bootstrap", "0"])
+    assert result.exit_code == 0
+    eqb = json.loads((run / "eqb.json").read_text())
+    summary = json.loads((run / "summary.json").read_text())
+    for filename, content in before.items():
+        assert (run / filename).read_bytes() == content
+    assert eqb["status"] == summary["status"] == "complete"
+    assert eqb["recorded_status"] == "incomplete"
+    assert eqb["completion"] == pytest.approx(54 / 55)
+    assert eqb["eqb"] == summary["eqb"]
+    assert summary["score"]["output_capped"] == 16
+    assert summary["score"]["status_counts"]["wrong"] >= 16

@@ -23,7 +23,7 @@ from .area import DEFAULT_HORIZON, SCORE_METHOD, AreaScore
 from .ladder import DEFAULT_SEASON_SEED, LADDER_VERSION, level_for_size, size_for_level
 from .ladder_run import area_from_predictions, bundle_from_receipt, checked_predictions
 from .prompts import SYSTEM_PROMPT, prompt_fingerprint
-from .scoring import prediction_cost
+from .scoring import prediction_cost, scored_status
 from .stats import percentile
 from .types import Level, Prediction, Task, sha256_text
 
@@ -54,6 +54,7 @@ CSV_FIELDS = (
     "official",
     "dataset_hash_ok",
     "status",
+    "recorded_status",
     "model_key",
     "model_name",
     "lab",
@@ -72,6 +73,7 @@ CSV_FIELDS = (
     "coverage",
     "missing",
     "provider_errors",
+    "output_capped",
     "completion",
     "score",
     "reach",
@@ -142,7 +144,15 @@ def _tally(tasks: Sequence[Task], by_id: dict[str, Prediction]) -> _Tally:
     tally = _Tally(
         valid=[],
         infra=[],
-        by_level=defaultdict(lambda: {"valid": 0, "correct": 0, "provider_error": 0, "missing": 0}),
+        by_level=defaultdict(
+            lambda: {
+                "valid": 0,
+                "correct": 0,
+                "provider_error": 0,
+                "missing": 0,
+                "output_capped": 0,
+            }
+        ),
     )
     for task in tasks:
         stats = tally.by_level[task.level]
@@ -155,19 +165,9 @@ def _tally(tasks: Sequence[Task], by_id: dict[str, Prediction]) -> _Tally:
         else:
             stats["valid"] += 1
             stats["correct"] += int(prediction.correct)
+            stats["output_capped"] += int(prediction.output_capped)
             tally.valid.append(prediction)
     return tally
-
-
-def _infra_warnings(infra: Sequence[Prediction]) -> list[str]:
-    warnings = []
-    timeouts = sum(1 for prediction in infra if prediction.parse_status == "timeout")
-    if timeouts:
-        warnings.append(f"{timeouts} provider timeout(s)")
-    capped = sum(prediction.stop_reason == "length" for prediction in infra)
-    if capped:
-        warnings.append(f"{capped} response(s) hit the output token cap")
-    return warnings
 
 
 def _cost_fields(predictions: Sequence[Prediction], warnings: list[str]) -> dict[str, Any]:
@@ -366,7 +366,12 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
     correct = sum(1 for prediction in tally.valid if prediction.correct)
     level_rows = _level_rows(levels, tasks, tally.by_level, score)
 
-    warnings.extend(_infra_warnings(tally.infra))
+    timeouts = sum(p.parse_status == "timeout" for p in tally.infra)
+    if timeouts:
+        warnings.append(f"{timeouts} provider timeout(s)")
+    capped = sum(p.output_capped for p in tally.valid)
+    if capped:
+        warnings.append(f"{capped} output limit hit(s) counted wrong")
     if score is not None and score.ci is not None and abs(score.ci[1] - score.ci[0]) < 1e-9:
         warnings.append(
             "CI is degenerate: every scoring-level task passed or failed, "
@@ -392,7 +397,8 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
     effort = _effort(run)
     tier = tier_for_path(relative)
     route = str(model.get("provider") or "unknown")
-    status = str(run.get("status") or "unknown")
+    recorded_status = str(run.get("status") or "unknown")
+    status = scored_status(recorded_status, attempted, n_tasks)
 
     used_levels = [row["level"] for row in score.levels] if score else []
     levels_ok = bool(used_levels) and all(
@@ -443,6 +449,7 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
         "rankable": rankable,
         "official": official_ok,
         "status": status,
+        "recorded_status": recorded_status,
         "finished_at": run.get("finished_at"),
         "model": {
             "key": model.get("key"),
@@ -466,6 +473,7 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
         "accuracy": (correct / n_valid) if n_valid else None,
         "missing": n_tasks - n_valid - n_infra,
         "provider_errors": n_infra,
+        "output_capped": capped,
         "completion": completion,
         "cost_usd": cost["total"] if cost["known"] else None,
         "cost_known": cost["known"],
@@ -580,6 +588,7 @@ def build_payload(
         "rules": {
             "min_valid_per_level": MIN_VALID_PER_LEVEL,
             "min_completion": MIN_COMPLETION,
+            "output_cap": "Explicit output-limit stops count as valid wrong answers",
             "ranked_tiers": sorted(RANKED_TIERS),
             "score": "EQB = 1 + integral of isotonic success over log-size difficulty",
             "interpretation": "EQB = (reach + stability) / 2 using knot rates 2p-p² and p²",

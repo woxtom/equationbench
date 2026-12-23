@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -20,7 +19,7 @@ from .ladder import (
     ladder_manifest,
     ladder_row,
 )
-from .runner import RunConfig, RunResult, load_predictions, run_benchmark
+from .runner import RunConfig, RunResult, _atomic_json, load_predictions, run_benchmark
 from .types import (
     Level,
     ModelSpec,
@@ -151,7 +150,7 @@ def checked_predictions(
         task = bank.get(prediction.task_id)
         if not task or task.task_id in by_id or prediction.model_key != model_key:
             raise ValueError(f"{run_dir}: duplicate or mismatched prediction {prediction.task_id}")
-        if prediction.is_infra:
+        if prediction.is_infra or prediction.output_capped:
             correct = False
         else:
             correct = grade_response(prediction.raw_response, task.answer, task.answer_type).correct
@@ -254,42 +253,54 @@ def run_ladder(
         horizon=horizon,
     )
 
-    valid = sum(1 for prediction in result.predictions if not prediction.is_infra)
-    payload = {
-        "model": result.metadata["model"],
-        "levels_tested": list(levels),
-        "tasks_per_level": tasks_per_level,
-        "precision_levels": sorted({normalize_level(level) for level in (precision_levels or [])}),
-        "precision_tasks": precision_tasks,
-        "level_task_counts": bundle.manifest.get("level_task_counts"),
-        "status": result.status,
-        "completion": valid / len(bundle.tasks) if bundle.tasks else 0.0,
-        "dataset_sha256": bundle.manifest["dataset_sha256"],
-        "ladder_version": bundle.manifest["ladder_version"],
-        "season_seed": season_seed if isinstance(season_seed, int) else "<string>",
-        "eqb": score.to_dict(),
-        "run": result.to_dict(),
-    }
-    (result.run_dir / "eqb.json").write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-
-    summary_path = result.run_dir / "summary.json"
-    if summary_path.exists():
-        summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        summary.pop("frontier", None)
-        summary["eqb"] = score.to_dict()
-        summary_path.write_text(
-            json.dumps(summary, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
+    write_scores(result, bundle, score)
     return result, score, bundle
+
+
+def write_scores(result: RunResult, bundle: DatasetBundle, score: AreaScore) -> None:
+    """Write the same derived artifacts for new runs and offline rescoring."""
+    manifest = bundle.manifest
+    valid = sum(not p.is_infra for p in result.predictions)
+    shared = {
+        "status": result.status,
+        "recorded_status": result.metadata["status"],
+        "eqb": score.to_dict(),
+    }
+    payload = {
+        **shared,
+        "model": result.metadata["model"],
+        "levels_tested": manifest["levels_included"],
+        "completion": valid / len(bundle.tasks),
+        "run": result.to_dict(),
+        **{
+            field: manifest[field]
+            for field in (
+                "tasks_per_level",
+                "precision_levels",
+                "precision_tasks",
+                "level_task_counts",
+                "dataset_sha256",
+                "ladder_version",
+                "season_seed",
+            )
+        },
+    }
+    summary = {
+        **result.metadata,
+        **shared,
+        "score": result.summary.to_dict(),
+        "summary": result.summary.to_dict(),
+    }
+    summary.pop("frontier", None)
+    _atomic_json(result.run_dir / "eqb.json", payload)
+    _atomic_json(result.run_dir / "summary.json", summary)
 
 
 __all__ = [
     "build_ladder_bundle",
     "bundle_from_receipt",
     "area_from_predictions",
+    "checked_predictions",
+    "write_scores",
     "run_ladder",
 ]

@@ -23,6 +23,11 @@ ParseStatus = Literal[
 INFRA_STATUSES: tuple[ParseStatus, ...] = ("provider_error", "timeout")
 
 
+def hit_output_cap(stop_reason: str | None) -> bool:
+    """Use the provider's stop signal. Token counts alone vary across models."""
+    return (stop_reason or "").lower() in {"length", "max_tokens", "max_output_tokens"}
+
+
 Level = int | float
 
 
@@ -133,6 +138,19 @@ class Prediction:
     stop_reason: str | None = None
     started_at: str | None = None
     finished_at: str | None = None
+
+    def __post_init__(self) -> None:
+        # Apply v3.1 to live and historical responses, including empty ones
+        # formerly stored as provider errors. Keep the original response.
+        if self.output_capped:
+            self.parse_status = "wrong"
+            self.correct = False
+            self.parsed_answer = None
+            self.error = "output token limit reached"
+
+    @property
+    def output_capped(self) -> bool:
+        return hit_output_cap(self.stop_reason)
 
     @property
     def is_infra(self) -> bool:

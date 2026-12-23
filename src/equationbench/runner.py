@@ -29,7 +29,7 @@ from .prompts import SYSTEM_PROMPT, prompt_fingerprint
 from .providers import make_provider
 from .providers.base import Provider
 from .scoring import ScoreSummary, prediction_cost, score_predictions
-from .types import Completion, ModelSpec, Prediction, Task, sha256_text
+from .types import Completion, ModelSpec, Prediction, Task, hit_output_cap, sha256_text
 from .verify import grade_response
 
 if os.name == "posix":
@@ -148,7 +148,7 @@ def _prediction_from_error(
 def _prediction_from_completion(
     task: Task, model_key: str, completion: Completion, attempts: int, started_at: str
 ) -> Prediction:
-    if completion.error:
+    if completion.error or hit_output_cap(completion.stop_reason):
         return _prediction_from_error(task, model_key, completion, attempts, started_at)
     graded = grade_response(completion.text, task.answer, task.answer_type)
     status = graded.status
@@ -379,7 +379,7 @@ def _run_benchmark(config: RunConfig) -> RunResult:
             if not completion.error or abort.is_set():
                 break
             retryable = kind in {"timeout", "rate_limit", "transient", "empty", "provider_error"}
-            if not retryable or attempt >= config.retries or completion.stop_reason == "length":
+            if not retryable or attempt >= config.retries or hit_output_cap(completion.stop_reason):
                 break
             sleep_for = min(30.0, 2.0**attempt)
             if kind == "rate_limit":

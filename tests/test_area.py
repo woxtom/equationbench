@@ -139,7 +139,7 @@ def test_noise_is_pooled_and_bootstrap_reproducible():
     assert a.levels[2]["smoothed"] == 0.5
     assert a.ci == b.ci
     assert a.ci[0] < a.score < a.ci[1]
-    assert json.loads(json.dumps(a.to_dict()))["scoring_version"] == "3.0"
+    assert json.loads(json.dumps(a.to_dict()))["scoring_version"] == "3.1"
 
 
 def test_bootstrap_keeps_replicates_with_unresolved_internal_knots():

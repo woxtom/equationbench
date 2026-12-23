@@ -422,3 +422,27 @@ def test_active_directory_prevents_duplicate_calls(tmp_path, tiny_dataset):
         os.close(directory)
     assert provider.calls == 0
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("stop", ["length", "max_tokens", "MAX_TOKENS", "max_output_tokens"])
+@pytest.mark.parametrize("empty", [True, False])
+def test_output_limit_is_always_a_cached_wrong_answer(tmp_path, sleeps, stop, empty):
+    from equationbench.ladder_run import area_from_predictions
+
+    dataset = build_ladder_bundle([1], tasks_per_level=1)
+    completion = _failure("empty", "empty") if empty else _success(dataset.tasks[0])
+    completion.stop_reason = stop
+    provider = _ScriptedProvider(_spec(), [completion])
+    config = RunConfig(model=_spec(), dataset=dataset, out_dir=tmp_path, provider=provider)
+    result = run_benchmark(config)
+    assert result.status == "complete"
+    assert result.summary.status_counts == {"wrong": 1}
+    assert result.summary.output_capped == 1
+    assert result.summary.correct == 0
+    assert result.predictions[0].raw_response == completion.text
+    assert not result.predictions[0].is_infra
+    assert (
+        area_from_predictions(result.predictions, dataset.tasks, bootstrap_replicates=0).score == 1
+    )
+    assert run_benchmark(config).summary.output_capped == 1
+    assert provider.calls == 1 and not sleeps

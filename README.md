@@ -56,7 +56,7 @@ imagine two independent tasks with fitted success probability `p`. The chance
 of at least one success is `2p − p²`. The chance of solving both is `p²`.
 Their equal-weight mean is exactly `p`. An occasional hard solve earns some
 credit, while reliable performance earns the full area. This interpretation
-requires no extra calls and preserves v3 scores. See [the derivation](docs/ladder.md).
+requires no extra calls and preserves the v3 area formula. See [the derivation](docs/ladder.md).
 
 One unit of difficulty solved with 60% probability contributes 0.6 points.
 The initial 1 is a coordinate offset. EQB is not a percentage or a frontier
@@ -74,7 +74,11 @@ bootstrap limitations, and migration details.
 
 ## Leaderboard (2026-10)
 
-Season seed `731992` · ladder v1 · scoring v3.0 · shared horizon L11.
+Season seed `731992` · ladder v1 · scoring v3.1 · shared horizon L11.
+
+Scoring v3.1 counts explicit output-limit stops as wrong, even if no text was
+returned. These attempts stay in the denominator. Timeouts and provider faults
+reduce coverage. All historical rows use the same rule.
 
 Ranked by **EQB** alone. Parentheses show a task-bootstrap 95% interval.
 `[bounds]` denotes an unresolved-region range, **not** a confidence interval.
@@ -91,18 +95,18 @@ over all tasks. Cost and tokens do not affect rank.
 | 5 | [DeepSeek V4.1 Flash](runs/official/2026-10/deepseek-v4-1-flash) | max | Official | 9.58 (9.18–9.99) | 52/75 | 100% | 7.54M | ≈$8.91 |  |
 | 6 | [Muse Spark 1.3 Contributor](runs/provisional/2026-10/high/meta-muse-spark-1-3-contributor) | high | Provisional | 9.29 (8.88–9.49) | 44/55 | 100% | 2.56M | ≈$0.51 |  |
 | 7 | [DeepSeek V4.1 Flash](runs/provisional/2026-10/high/deepseek-v4-1-flash) | high | Provisional | 9.29 (8.69–9.79) | 27/50 | 100% | 4.49M | ≈$5.28 | monotone plateau inferred at levels [1, 2, 3, 4] |
-| 8 | [GPT-6 Astra](runs/provisional/2026-10/astra/openai-gpt-6-astra-medium) | medium | Provisional | 7.13 (6.78–7.48) | 18/40 | 100% | 178k | ≈$5.98 | monotone plateau inferred at levels [1, 2, 3, 4] |
-| 9 | [GPT-6 Astra](runs/provisional/2026-10/astra/openai-gpt-6-astra-low) | low | Provisional | 6.25 (5.90–6.61) | 12/40 | 100% | 131k | ≈$3.69 | monotone plateau inferred at levels [1, 2, 3, 4] |
-| 10 | [GPT-6.1 Terra](runs/provisional/2026-10/high/openai-gpt-6-1-terra) | high | Provisional | 4.64 (4.22–5.08) | 10/25 | 100% | 43k | ≈$0.16 | monotone plateau inferred at levels [1, 2, 7, 8, 9, 10, 11] |
-| 11 | [GLM-5.3 Flash](runs/provisional/2026-10/high/zai-glm-5-3-flash-fullgrid) | max | Provisional | 4.42 (4.01–4.62) | 19/55 | 98% | 1.43M | ≈$0.69* | 1 provider timeout(s); cost excludes 1 result(s) with no cost record |
-| 12 | [GLM-5.3 Flash](runs/provisional/2026-10/high/zai-glm-5-3-flash) | high | Provisional | 3.81 (3.61–4.22) | 6/20 | 100% | 599k | $0.30 | monotone plateau inferred at levels [1, 2, 7, 8, 9, 10, 11] |
-| — | [Claude Haiku 5.5 (OpenRouter)](runs/provisional/2026-10/openrouter/anthropic-claude-haiku-5-5-high) | high | Unranked | 7.98–9.22 [bounds] | 11/30 | 40% | 1.74M | $0.86 | 5 response(s) hit the output token cap; EQB bounds only: unresolved levels [9, 10, 11]; monotone plateau inferred at levels [1, 2, 3, 4, 5] |
-| — | [GLM-5.3](runs/provisional/2026-10/high/zai-glm-5-3-high-effort) | high | Unranked | 8.99–9.72 [bounds] | 37/55 | 69% | 2.49M | ≈$10.87 | 6 response(s) hit the output token cap; EQB bounds only: unresolved levels [10, 11] |
-| — | [GLM-5.3](runs/provisional/2026-10/high/zai-glm-5-3-fullgrid) | max | Unranked | 8.48† | 36/55 | 75% | 3.77M | ≈$16.40* | 1 provider timeout(s); 13 response(s) hit the output token cap; CI is degenerate: every scoring-level task passed or failed, so the task bootstrap has no variance; cost excludes 1 result(s) with no cost record |
-| — | [GPT-5.6 Luna](runs/provisional/2026-10/openai-gpt-5-6-luna) | max | Unranked | 8.48–10.97 [bounds] | 36/55 | 65% | 2.15M | $2.55 | 7 response(s) hit the output token cap; EQB bounds only: unresolved levels [9, 10, 11] |
+| 8 | [GLM-5.3](runs/provisional/2026-10/high/zai-glm-5-3-fullgrid) | max | Provisional | 7.68 (7.48–8.08) | 36/55 | 98% | 3.77M | ≈$16.40* | 1 provider timeout(s); 16 output limit hit(s) counted wrong; cost excludes 1 result(s) with no cost record |
+| 9 | [GPT-6 Astra](runs/provisional/2026-10/astra/openai-gpt-6-astra-medium) | medium | Provisional | 7.13 (6.78–7.48) | 18/40 | 100% | 178k | ≈$5.98 | monotone plateau inferred at levels [1, 2, 3, 4] |
+| 10 | [GPT-6 Astra](runs/provisional/2026-10/astra/openai-gpt-6-astra-low) | low | Provisional | 6.25 (5.90–6.61) | 12/40 | 100% | 131k | ≈$3.69 | monotone plateau inferred at levels [1, 2, 3, 4] |
+| 11 | [GPT-6.1 Terra](runs/provisional/2026-10/high/openai-gpt-6-1-terra) | high | Provisional | 4.64 (4.22–5.08) | 10/25 | 100% | 43k | ≈$0.16 | monotone plateau inferred at levels [1, 2, 7, 8, 9, 10, 11] |
+| 12 | [GLM-5.3 Flash](runs/provisional/2026-10/high/zai-glm-5-3-flash-fullgrid) | max | Provisional | 4.42 (4.01–4.62) | 19/55 | 98% | 1.43M | ≈$0.69* | 1 provider timeout(s); cost excludes 1 result(s) with no cost record |
+| 13 | [GLM-5.3 Flash](runs/provisional/2026-10/high/zai-glm-5-3-flash) | high | Provisional | 3.81 (3.61–4.22) | 6/20 | 100% | 599k | $0.30 | monotone plateau inferred at levels [1, 2, 7, 8, 9, 10, 11] |
+| — | [Claude Haiku 5.5 (OpenRouter)](runs/provisional/2026-10/openrouter/anthropic-claude-haiku-5-5-high) | high | Unranked | 7.68† | 11/30 | 57% | 1.74M | $0.86 | 6 output limit hit(s) counted wrong; monotone plateau inferred at levels [1, 2, 3, 4, 5, 10, 11] |
+| — | [GLM-5.3](runs/provisional/2026-10/high/zai-glm-5-3-high-effort) | high | Unranked | 7.93–8.26 [bounds] | 37/55 | 80% | 2.49M | ≈$10.87 | 6 output limit hit(s) counted wrong; EQB bounds only: unresolved levels [10, 11] |
+| — | [GPT-5.6 Luna](runs/provisional/2026-10/openai-gpt-5-6-luna) | max | Unranked | 7.68† | 36/55 | 78% | 2.15M | $2.55 | 7 output limit hit(s) counted wrong; monotone plateau inferred at levels [10, 11] |
 | — | [GPT-6 Luna](runs/provisional/2026-10/high/openai-gpt-6-luna) | high | Unranked | 3.49–3.84 [bounds] | 6/20 | 100% | 86k | $0.04 | EQB bounds only: unresolved levels [1, 2]; monotone plateau inferred at levels [7, 8, 9, 10, 11] |
 | — | [GPT-6.1 Sol (Codex)](runs/provisional/2026-10/xhigh/openai-gpt-6-1-sol-codex-fullgrid) | xhigh | Unranked | 6.61–10.97 [bounds] | 29/55 | 53% | 426k | ≈$4.15 | EQB bounds only: unresolved levels [7, 8, 9, 10, 11] |
-| — | [Gemini 4 Argon](runs/provisional/2026-10/gemini/google-gemini-4-argon-high) | high | Unranked | 8.99–9.72 [bounds] | 7/15 | 60% | 533k | $5.16* | EQB bounds only: unresolved levels [10, 11]; monotone plateau inferred at levels [1, 2, 3, 4, 5, 6, 7]; cost excludes 3 result(s) with no cost record |
+| — | [Gemini 4 Argon](runs/provisional/2026-10/gemini/google-gemini-4-argon-high) | high | Unranked | 8.99–9.72 [bounds] | 7/15 | 60% | 533k | $5.16* | 2 output limit hit(s) counted wrong; EQB bounds only: unresolved levels [10, 11]; monotone plateau inferred at levels [1, 2, 3, 4, 5, 6, 7]; cost excludes 3 result(s) with no cost record |
 | — | [MiMo v2.6 Flash](runs/provisional/2026-10/high/xiaomi-mimo-v2-6-flash) | high | Unranked | 7.04† | 31/55 | 80% | 1.97M | ≈$0.54 | 11 provider timeout(s) |
 <!-- leaderboard:end -->
 

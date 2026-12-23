@@ -83,6 +83,7 @@
         Stripes mark unmeasured levels whose rates are inferred from fitted plateaus. Unresolved levels produce bounds.
         The 95% interval resamples tasks and can understate uncertainty when all examples at a level pass or fail.</p>
       <p>Solved counts exact answers out of all tasks. Coverage counts valid answers out of all tasks.
+        Reaching the output token limit counts as a valid wrong answer, even if the reply is empty.
         Timeouts and provider errors reduce coverage. Half levels contribute to run totals but carry no score weight.</p>
       <p>Official rows require a direct provider, maximum effort and full coverage. Provisional and community
         rows need at least 90% coverage. Each observed scoring level needs at least three valid answers.
@@ -137,7 +138,7 @@ function showReceipt(r, grid) {
     const t = r.levels.find(v => v.level === level);
     const status = r.inferred_levels.includes(level) ? "inferred" : "unknown";
     return `<tr><td>L${level}</td><td>${size}</td>
-      <td>${t?.valid ? t.correct + "/" + t.valid : "—"}</td>
+      <td>${t?.valid ? t.correct + "/" + t.valid : "—"}${t?.output_capped ? " *" : ""}</td>
       <td>${pct(t?.p)}</td><td>${t?.valid ? pct(t.smoothed) : status}</td>
       <td>${t ? t.provider_error + t.missing : "—"}</td></tr>`;
   });
@@ -155,7 +156,7 @@ function showReceipt(r, grid) {
       <thead><tr><th>Level</th><th>Size</th><th>Exact / valid</th><th>Rate</th><th>Fitted</th><th>Lost</th></tr></thead>
       <tbody>${evidence.join("")}</tbody>
     </table></div>
-    <p class="fine">Lost counts errors, timeouts and missing responses. A dash in Lost marks a level outside the run.</p>
+    <p class="fine">* includes output-limit failures. Lost counts provider errors, timeouts and missing responses. A dash in Lost marks a level outside the run.</p>
     <p>${costCell(r)} (${basis}) · ${compactTokens(r.total_tokens)} tokens · median ${fmt(r.median_latency_ms == null ? null : r.median_latency_ms / 1000, 1)} s</p>
     ${notes.length ? "<ul>" + notes.map(s => `<li>${esc(s)}</li>`).join("") + "</ul>" : ""}
     <a href="${repo}${esc(encodeURI(r.run_dir))}">View run receipt ↗</a>`;

@@ -24,7 +24,7 @@ def test_official_run_is_recomputed_and_rankable() -> None:
     assert row["official"] is True
     assert row["rankable"] is True
     assert row["score"] == pytest.approx(9.581826687639762)
-    assert row["scoring_version"] == "3.0"
+    assert row["scoring_version"] == "3.1"
     assert row["horizon"] == 11
     assert "composite" not in row and "band_rate" not in row
     assert row["valid"] == 75
@@ -171,7 +171,7 @@ def test_active_outputs_retire_composite_and_band():
     import json
 
     payload = json.loads((ROOT / "data/leaderboard.json").read_text())
-    assert payload["scoring_version"] == "3.0"
+    assert payload["scoring_version"] == "3.1"
     for row in payload["rows"]:
         assert "composite" not in row
         assert "band_rate" not in row
@@ -278,3 +278,29 @@ def test_matched_usage_only_counts_common_core_tasks():
         "matched_cost_usd": None,
         "matched_tokens": None,
     }
+
+
+def test_historical_empty_length_errors_are_wrong_but_timeouts_stay_infra():
+    path = ROOT / "runs/provisional/2026-10/high/zai-glm-5-3-fullgrid"
+    before = (path / "predictions.jsonl").read_bytes()
+    row = builder.load_run(path, bootstrap=0, root=ROOT)
+    assert row["recorded_status"] == "incomplete"
+    assert row["status"] == "complete" and row["rankable"]
+    assert row["valid"] == 54 and row["provider_errors"] == 1
+    assert row["output_capped"] == 16
+    assert sum(t["output_capped"] for t in row["levels"]) == 16
+    assert row["score"] == pytest.approx(7.681781646147773)
+    assert (path / "predictions.jsonl").read_bytes() == before
+
+
+def test_cap_migration_does_not_complete_aborted_or_partial_runs():
+    from equationbench.scoring import scored_status
+    from equationbench.types import Prediction
+
+    capped = Prediction("task", "key", "", None, False, "provider_error", stop_reason="length")
+    error = Prediction("other", "key", "", None, False, "provider_error", usage={"output": 65536})
+    assert scored_status("aborted", [capped], 1) == "aborted"
+    assert scored_status("running", [capped], 1) == "running"
+    assert scored_status("incomplete", [capped], 2) == "incomplete"
+    assert scored_status("incomplete", [capped, error], 2) == "incomplete"
+    assert error.is_infra

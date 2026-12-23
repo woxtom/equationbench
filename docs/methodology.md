@@ -1,6 +1,6 @@
 # EquationBench Linear Methodology
 
-**Scoring version:** 3.0 · **Status:** integrated EQB scoring implemented
+**Scoring version:** 3.1 · **Status:** integrated EQB scoring implemented
 
 EquationBench measures one thing: can a model solve a dense integer linear
 system exactly, across an increasing range of sizes? One integrated score
@@ -92,7 +92,9 @@ the mitigation.
 - Prefer full-grid coverage and predeclared precision sampling. The adaptive
   runner is not implemented. Total cost depends on the selected task set, so
   cost charts are descriptive rather than controlled efficiency comparisons.
-- Provider errors and timeouts are infrastructure failures, not model answers.
+- Reaching the output token limit counts as a wrong answer, including when the
+  assistant returned no text. The provider must explicitly signal the limit.
+- Provider errors and timeouts are infrastructure failures.
   They are retried and excluded from the denominator; completion rate is reported.
 
 ## 7. Limits
