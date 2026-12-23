@@ -62,6 +62,26 @@ def test_missing_internal_plateau_is_identified():
     assert 2 in result.inferred_levels
 
 
+def test_reach_and_stability_are_equal_weight_views_of_the_same_score():
+    # The reversal is pooled at 0.5, including the missing knot between them.
+    result = score({1: (1, 5), 3: (4, 5)}, horizon=3)
+    assert result.inferred_levels == [2]
+    assert result.stability == pytest.approx(1 + (x(3) - 1) * 0.25)
+    assert result.reach == pytest.approx(1 + (x(3) - 1) * 0.75)
+    assert (result.stability + result.reach) / 2 == pytest.approx(result.score)
+
+
+def test_equal_scores_can_have_different_reach_and_stability():
+    consistent = score({1: (5, 5), 2: (0, 5)}, horizon=2)
+    mixed = score({1: (2, 4), 2: (2, 4)}, horizon=2)
+    assert consistent.score == mixed.score
+    assert consistent.reach == consistent.score == consistent.stability
+    assert mixed.stability < consistent.stability
+    assert mixed.reach > consistent.reach
+    partial = score({1: (2, 4)})
+    assert partial.reach is partial.stability is None
+
+
 def test_partial_all_pass_has_bounds_full_horizon_all_pass_is_ceiling():
     partial = score({1: (5, 5), 2: (5, 5)})
     assert partial.score is None

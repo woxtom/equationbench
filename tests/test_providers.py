@@ -75,7 +75,14 @@ def test_compat_prefers_the_reported_cost(compat):
 
 @pytest.mark.parametrize(
     ("status", "kind"),
-    [(429, "rate_limit"), (401, "auth"), (403, "auth"), (402, "billing"), (503, "transient"), (400, "provider_error")],
+    [
+        (429, "rate_limit"),
+        (401, "auth"),
+        (403, "auth"),
+        (402, "billing"),
+        (503, "transient"),
+        (400, "provider_error"),
+    ],
 )
 def test_compat_classifies_http_errors(compat, status, kind):
     completion = compat(lambda request: httpx.Response(status, text="nope")).complete("s", "p", 5.0)
@@ -158,3 +165,26 @@ def test_pi_usage_limit_is_fatal_billing_error():
     parsed = PiCliProvider._parse_stdout(json.dumps(event))
     assert parsed["error_kind"] == "billing"
     assert "usage limit" in parsed["error"].lower()
+
+
+def test_pi_empty_output_retains_cost_without_an_unbudgeted_retry(monkeypatch):
+    import subprocess
+
+    calls = []
+
+    def empty(*args, **kwargs):
+        calls.append(args)
+        message = {
+            "role": "assistant",
+            "content": [],
+            "stopReason": "length",
+            "usage": {"cost": {"total": 0.55}},
+        }
+        event = {"type": "message_end", "message": message}
+        return subprocess.CompletedProcess(args, 0, json.dumps(event), "")
+
+    monkeypatch.setattr("subprocess.run", empty)
+    completion = PiCliProvider(COMPAT_SPEC).complete("sys", "question", 10)
+    assert completion.error_kind == "empty"
+    assert completion.cost_usd == pytest.approx(0.55)
+    assert len(calls) == 1

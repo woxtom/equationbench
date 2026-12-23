@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import math
+import os
 import platform
 import re
 import subprocess
@@ -11,7 +13,7 @@ import threading
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -22,13 +24,16 @@ from . import (
     GENERATOR_VERSION,
     PROMPT_VERSION,
 )
-from .dataset import DatasetBundle
+from .dataset import DatasetBundle, dataset_hash
 from .prompts import SYSTEM_PROMPT, prompt_fingerprint
 from .providers import make_provider
 from .providers.base import Provider
-from .scoring import ScoreSummary, score_predictions
-from .types import INFRA_STATUSES, Completion, ModelSpec, Prediction, Task, sha256_text
+from .scoring import ScoreSummary, prediction_cost, score_predictions
+from .types import Completion, ModelSpec, Prediction, Task, sha256_text
 from .verify import grade_response
+
+if os.name == "posix":
+    import fcntl
 
 
 def utc_now() -> str:
@@ -57,7 +62,9 @@ def _git_commit() -> str | None:
 
 def _atomic_json(path: Path, data: dict) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.write_text(
+        json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     tmp.replace(path)
 
 
@@ -86,6 +93,7 @@ class RunConfig:
     retries: int = 2
     thinking: str | None = None
     force: bool = False
+    extend: bool = False
     max_cost: float | None = None
     notes: str = ""
     system_prompt: str = SYSTEM_PROMPT
@@ -165,25 +173,42 @@ def _prediction_from_completion(
     )
 
 
-def load_predictions(path: Path) -> list[Prediction]:
+def load_predictions(path: Path, *, strict: bool = False) -> list[Prediction]:
     if not path.exists():
         return []
     predictions = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
         try:
             predictions.append(Prediction.from_dict(json.loads(line)))
-        except (json.JSONDecodeError, KeyError, TypeError):
-            continue
+        except (ValueError, KeyError, TypeError) as exc:
+            if strict:
+                raise ValueError(f"{path}:{number}: invalid prediction") from exc
     return predictions
 
 
 def run_benchmark(config: RunConfig) -> RunResult:
+    """Acquire the run directory before reading its cache or making paid calls."""
+    if config.out_dir is None or os.name != "posix":
+        return _run_benchmark(config)
+    config.out_dir.mkdir(parents=True, exist_ok=True)
+    fd = os.open(config.out_dir, os.O_RDONLY)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ValueError(f"run already active in {config.out_dir}") from exc
+        return _run_benchmark(config)
+    finally:
+        os.close(fd)
+
+
+def _run_benchmark(config: RunConfig) -> RunResult:
     model = config.model
     timeout = config.timeout if config.timeout and config.timeout > 0 else None
     if config.thinking:
-        model = ModelSpec(**{**model.__dict__, "thinking": config.thinking})
+        model = replace(model, thinking=config.thinking)
     tasks = config.dataset.tasks
     if not tasks:
         raise ValueError("no tasks selected")
@@ -196,32 +221,85 @@ def run_benchmark(config: RunConfig) -> RunResult:
     run_path = run_dir / "run.json"
     summary_path = run_dir / "summary.json"
 
-    existing = [] if config.force else load_predictions(predictions_path)
+    if config.max_cost is not None and (not math.isfinite(config.max_cost) or config.max_cost < 0):
+        raise ValueError("max_cost must be finite and non-negative")
+    existing = [] if config.force else load_predictions(predictions_path, strict=True)
+    previous = {p.task_id: p for p in existing}
+    if (
+        len(previous) != len(existing)
+        or previous.keys() - set(selected_ids)
+        or any(p.model_key != model.key for p in existing)
+    ):
+        raise ValueError("cached predictions do not match this run, choose a new output directory")
+    prior = {}
+    if run_path.exists() and not config.force:
+        prior = json.loads(run_path.read_text(encoding="utf-8"))
+        bank_hash = config.dataset.manifest["dataset_sha256"]
+        if config.extend:
+            # Recompute the original hash from this bank's actual prompts,
+            # answers and metadata. IDs alone cannot validate a superset.
+            old_ids = set(prior["dataset"]["selected_tasks"])
+            if not old_ids.issubset(selected_ids):
+                raise ValueError("extended task bank must contain every prior task")
+            bank_hash = dataset_hash(t for t in tasks if t.task_id in old_ids)
+        identity = (
+            "key",
+            "provider_kind",
+            "provider",
+            "model",
+            "thinking",
+            "base_url",
+            "max_output_tokens",
+            "extra",
+        )
+        if (
+            any(prior["model"].get(k) != getattr(model, k) for k in identity)
+            or prior["dataset"].get("dataset_sha256") != bank_hash
+            or prior.get("system_prompt_sha256") != sha256_text(config.system_prompt)
+        ):
+            raise ValueError("cached receipt has a different model, effort, prompt or task bank")
+    elif any(not p.is_infra for p in existing):
+        raise ValueError("cannot resume valid predictions without run.json")
+    if config.extend and not prior:
+        raise ValueError("--extend requires an existing run.json")
+    pending = [t for t in tasks if t.task_id not in previous or previous[t.task_id].is_infra]
+    if not pending and prior.get("status") == "complete":
+        # A repeated batch should not move the timestamp of a completed run.
+        return RunResult(
+            prior["run_id"],
+            run_dir,
+            score_predictions(existing, tasks),
+            existing,
+            "complete",
+            metadata=prior,
+        )
     if config.force:
         predictions_path.write_text("", encoding="utf-8")
-    else:
-        # Provider errors and timeouts are infrastructure failures, not model
-        # answers. Drop them on resume so the affected tasks are retried
-        # instead of being permanently cached as wrong.
-        retained = [p for p in existing if p.parse_status not in INFRA_STATUSES]
-        if len(retained) != len(existing):
-            with predictions_path.open("w", encoding="utf-8") as handle:
-                for prediction in retained:
-                    handle.write(json.dumps(prediction.to_dict(), ensure_ascii=False) + "\n")
-        existing = retained
-    existing_ids = {p.task_id for p in existing}
-    pending = [task for task in tasks if task.task_id not in existing_ids]
 
-    started_at = utc_now()
+    started_at = prior.get("started_at") or utc_now()
     provider = config.provider or make_provider(model)
     abort = threading.Event()
     abort_reason: list[str] = []
-    write_lock = threading.Lock()
-    progress_lock = threading.Lock()
-    done_count = len(existing)
+    budget_lock = threading.Lock()
     total = len(tasks)
-    cost_so_far = sum(p.cost_usd or 0.0 for p in existing)
+    done_count = total - len(pending)
+    cost_so_far = sum(prediction_cost(p) or 0.0 for p in existing)
     fatal_kinds = {"billing", "auth", "bad_model", "usage_limit"}
+
+    def stop(reason: str) -> None:
+        if not abort.is_set():
+            abort_reason.append(reason)
+            abort.set()
+
+    def check_budget() -> None:
+        if config.max_cost is not None and cost_so_far >= config.max_cost:
+            stop(f"cost limit reached: ${cost_so_far:.4f} >= ${config.max_cost:.4f}")
+
+    check_budget()
+    if config.max_cost is not None and any(
+        not p.is_infra and prediction_cost(p) is None for p in existing
+    ):
+        stop("cached results lack costs, cannot enforce max_cost")
 
     run_meta = {
         "benchmark": BENCHMARK_NAME,
@@ -260,24 +338,22 @@ def run_benchmark(config: RunConfig) -> RunResult:
         "status": "running",
         "aborted_reason": None,
         "n_selected": total,
-        "n_existing_at_start": len(existing),
+        "n_existing_at_start": done_count,
     }
     _atomic_json(run_path, run_meta)
 
     def worker(task: Task) -> Prediction:
-        if abort.is_set():
-            return _prediction_from_error(
-                task,
-                model.key,
-                Completion(text="", error=f"run aborted: {abort_reason[0] if abort_reason else 'fatal error'}", error_kind="aborted"),
-                0,
-                utc_now(),
-            )
+        nonlocal cost_so_far
+        cached = previous.get(task.task_id)
         started = utc_now()
+        attempts = cached.attempts if cached else 0
+        previous_cost = prediction_cost(cached) if cached else None
         last: Completion | None = None
-        attempts = 0
         for attempt in range(config.retries + 1):
-            attempts = attempt + 1
+            if abort.is_set():
+                break
+            if last is not None and (amount := prediction_cost(last)) is not None:
+                previous_cost = (previous_cost or 0.0) + amount
             try:
                 completion = provider.complete(config.system_prompt, task.prompt, timeout)
             except Exception as exc:  # pragma: no cover - provider-specific failures
@@ -288,61 +364,69 @@ def run_benchmark(config: RunConfig) -> RunResult:
                     error_kind="provider_error",
                 )
             last = completion
-            if not completion.error:
-                return _prediction_from_completion(task, model.key, completion, attempts, started)
+            attempts += completion.attempts
             kind = completion.error_kind or "provider_error"
-            if kind in fatal_kinds:
-                abort.set()
-                abort_reason.append(f"{kind}: {completion.error}")
+            # Charge every attempt before a worker can begin its next call.
+            # Already in-flight requests can still finish above the limit.
+            with budget_lock:
+                amount = prediction_cost(completion)
+                cost_so_far += amount or 0.0
+                if completion.error and kind in fatal_kinds:
+                    stop(f"{kind}: {completion.error}")
+                if config.max_cost is not None and amount is None and not completion.error:
+                    stop("no cost returned, cannot enforce max_cost")
+                check_budget()
+            if not completion.error or abort.is_set():
                 break
             retryable = kind in {"timeout", "rate_limit", "transient", "empty", "provider_error"}
-            if not retryable or attempt >= config.retries:
+            if not retryable or attempt >= config.retries or completion.stop_reason == "length":
                 break
-            sleep_for = min(30.0, 2.0 ** attempt)
+            sleep_for = min(30.0, 2.0**attempt)
             if kind == "rate_limit":
                 sleep_for = max(sleep_for, 5.0)
             time.sleep(sleep_for)
-        assert last is not None
-        return _prediction_from_error(task, model.key, last, attempts, started)
+        if last is None:
+            # Preserve earlier failures if the limit was reached before retry.
+            return cached or _prediction_from_error(
+                task,
+                model.key,
+                Completion(text="", error=f"run aborted: {abort_reason[0]}"),
+                0,
+                started,
+            )
+        if previous_cost is not None:
+            last = replace(last, usage={**last.usage, "retryCostUSD": previous_cost})
+        return _prediction_from_completion(task, model.key, last, attempts, started)
 
+    prediction_by_id = previous.copy()
     with ThreadPoolExecutor(max_workers=max(1, config.concurrency)) as executor:
-        futures = {executor.submit(worker, task): task for task in pending}
+        futures = [executor.submit(worker, task) for task in pending]
         for future in as_completed(futures):
             prediction = future.result()
-            with write_lock:
+            prediction_by_id[prediction.task_id] = prediction
+            if previous:
+                # On resume, replace failed attempts atomically. An interruption
+                # must not lose the earlier cost or leave duplicate task IDs.
+                tmp = predictions_path.with_suffix(".jsonl.tmp")
+                with tmp.open("w", encoding="utf-8") as handle:
+                    for item in prediction_by_id.values():
+                        handle.write(json.dumps(item.to_dict(), ensure_ascii=False) + "\n")
+                tmp.replace(predictions_path)
+            else:
                 with predictions_path.open("a", encoding="utf-8") as handle:
                     handle.write(json.dumps(prediction.to_dict(), ensure_ascii=False) + "\n")
-                if prediction.cost_usd:
-                    cost_so_far += prediction.cost_usd
-                if prediction.is_infra and prediction.error:
-                    if any(kind in prediction.error.lower() for kind in ("insufficient_balance", "402 payment required")):
-                        abort.set()
-                        abort_reason.append(prediction.error)
-                if config.max_cost is not None and cost_so_far > config.max_cost:
-                    abort.set()
-                    abort_reason.append(
-                        f"cost limit reached: ${cost_so_far:.4f} > ${config.max_cost:.4f}"
-                    )
-            with progress_lock:
-                done_count += 1
-                if config.on_progress:
-                    config.on_progress(done_count, total, prediction)
-            if abort.is_set():
-                # Cancel futures that have not started. Running calls finish.
-                for pending_future in futures:
-                    pending_future.cancel()
+            done_count += 1
+            if config.on_progress:
+                config.on_progress(done_count, total, prediction)
 
-    predictions = load_predictions(predictions_path)
-    prediction_by_id = {p.task_id: p for p in predictions}
-    # Keep only predictions for the selected task set, in dataset order.
-    selected_predictions = [prediction_by_id[task.task_id] for task in tasks if task.task_id in prediction_by_id]
+    selected_predictions = [prediction_by_id[task.task_id] for task in tasks]
     summary = score_predictions(selected_predictions, tasks)
     actual_levels = Counter(
-        p.model_info.get("thinkingLevel") for p in selected_predictions if p.model_info.get("thinkingLevel")
+        p.model_info.get("thinkingLevel")
+        for p in selected_predictions
+        if p.model_info.get("thinkingLevel")
     )
     status = "complete"
-    if len(selected_predictions) < total:
-        status = "incomplete"
     if summary.status_counts.get("provider_error", 0) > 0:
         # Provider errors are infrastructure failures, not model answers. A run
         # with any of them is not eligible for an official leaderboard row.

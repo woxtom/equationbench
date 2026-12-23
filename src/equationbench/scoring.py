@@ -11,7 +11,7 @@ from dataclasses import asdict, dataclass
 
 from . import SCORING_VERSION
 from .stats import percentile
-from .types import Prediction, Task
+from .types import Completion, Prediction, Task
 
 
 @dataclass
@@ -37,11 +37,16 @@ class ScoreSummary:
         return asdict(self)
 
 
-def _prediction_cost(prediction: Prediction) -> float | None:
+def prediction_cost(prediction: Prediction | Completion) -> float | None:
     cost = (prediction.usage or {}).get("cost")
     if isinstance(cost, dict) and cost.get("total") is not None:
-        return float(cost["total"])
-    return None if prediction.cost_usd is None else float(prediction.cost_usd)
+        amount = float(cost["total"])
+    else:
+        amount = prediction.cost_usd
+    prior = (prediction.usage or {}).get("retryCostUSD")
+    if prior is not None:
+        return float(prior) + (amount or 0.0)
+    return amount
 
 
 def _usage_total(predictions: Sequence[Prediction], key: str) -> int:
@@ -73,7 +78,7 @@ def score_predictions(predictions: Iterable[Prediction], tasks: Sequence[Task]) 
             "accuracy": solved / len(at_level),
         }
 
-    costs = [cost for p in matched if (cost := _prediction_cost(p)) is not None]
+    costs = [cost for p in matched if (cost := prediction_cost(p)) is not None]
     latencies = [p.latency_ms for p in matched if p.latency_ms > 0]
     return ScoreSummary(
         n=len(tasks),

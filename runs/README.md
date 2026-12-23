@@ -1,17 +1,16 @@
-# Runs
+# Run receipts
 
-- `official/` — clean, ranked rows on a frozen ladder season.
-- `provisional/` — exploratory rows (high, low, medium, or max effort).
-- `pilot/` — early ladder and frontier-scorer validation.
-- `logs/` — local batch stdout (git-ignored). File names use `__` for the path separator.
-- `_archive/` — superseded probes. Kept for the record; not scored.
+Each directory holds `run.json` (protocol, route, hash and timestamps),
+`predictions.jsonl` (answers and infrastructure failures), `summary.json` and
+`eqb.json`. Historical receipts may have `frontier.json` instead. The builder
+regenerates tasks, checks the raw answers and computes the current EQB.
 
-A run directory contains `run.json`, `predictions.jsonl`, `summary.json`, and
-`frontier.json`.
+- `official/` holds direct, maximum-effort reference runs.
+- `provisional/` holds exploratory configurations, including routed models.
+- `community/` holds [reviewed contributions](../docs/submission.md).
+- `pilot/` and `_archive/` preserve earlier experiments outside the leaderboard.
+- `logs/` and `probes/` are ignored local work. Probes are unranked.
 
-Provider errors and timeouts are infrastructure failures, not model answers.
-They are excluded from the frontier denominator and they lower the completion
-rate. A run with too few valid tasks is not ranked.
-
-Do not compare a `pilot/` or `_archive/` row to a ranked row without checking
-ladder version, task set, effort, and coverage.
+The effort in the receipt takes precedence over historical directory names.
+Keep one output path per model, route and effort. Reuse it to resume the same
+run. Use `--extend` to add levels without paying for valid answers again.

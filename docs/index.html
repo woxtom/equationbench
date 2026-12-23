@@ -4,385 +4,276 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EquationBench Linear — Leaderboard</title>
-<meta name="description" content="How large a dense integer linear system can a language model solve exactly? Reach and reliability in one integrated success score.">
-<style>
-  :root {
-    --bg: #ffffff;
-    --fg: #1f2328;
-    --muted: #59636e;
-    --line: #d1d9e0;
-    --accent: #0969da;
-    --panel: #f6f8fa;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0d1117;
-      --fg: #e6edf3;
-      --muted: #9198a1;
-      --line: #30363d;
-      --accent: #4493f8;
-      --panel: #151b23;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-  main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
-  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; letter-spacing: -0.01em; }
-  h2 { font-size: 19px; margin: 44px 0 12px; }
-  p { margin: 0 0 14px; }
-  .lede { color: var(--muted); font-size: 17px; max-width: 68ch; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .links { color: var(--muted); font-size: 14px; margin-top: 18px; }
-  .links span { margin-right: 14px; }
-  .meta { color: var(--muted); font-size: 13px; margin: 6px 0 26px; }
-  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 900px; }
-  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-  th { background: var(--panel); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-  tbody tr:last-child td { border-bottom: 0; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  td.model { font-weight: 600; }
-  td.model small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
-  .ci { color: var(--muted); font-weight: 400; font-size: 12px; }
-  .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); color: var(--muted); }
-  .badge.official { border-color: var(--accent); color: var(--accent); }
-  .note { color: var(--muted); font-size: 12px; white-space: normal; min-width: 220px; }
-  ul { margin: 0 0 14px; padding-left: 20px; color: var(--muted); }
-  li { margin-bottom: 6px; }
-  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-  .error { padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); }
-  .chart { margin-top: 8px; }
-  .chart svg { width: 100%; height: auto; display: block; }
-  .legend { color: var(--muted); font-size: 12px; margin-top: 10px; }
-  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent); margin: 0 5px 0 14px; vertical-align: -1px; }
-  .legend i:first-child { margin-left: 0; }
-  .legend i.front { background: var(--accent); }
-</style>
+<meta name="description" content="Compare how reliably language models solve dense linear systems, from 3 to 30 unknowns. Explore exact answers, cost, tokens and run receipts.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true">
+        <path d="M8 2H1v28h7v-2H3V4h5zm16 0h7v28h-7v-2h5V4h-5zM8 8h7v7H8zm9 9h7v7h-7z"/>
+        <path opacity=".4" d="M17 8h7v7h-7zm-9 9h7v7H8z"/>
+      </svg> EquationBench
+    </a>
+    <a href="#method">Method</a>
+    <a href="https://github.com/woxtom/equationbench/blob/main/docs/submission.md">Contribute</a>
+    <a href="https://github.com/woxtom/equationbench">GitHub ↗</a>
+  </nav>
+</header>
 <main>
-  <h1>EquationBench Linear</h1>
-  <p class="lede">
-    How large a dense integer linear system can a language model solve exactly?
-    Every task is a system <b>A·x = b</b> with a unique integer solution. The model
-    gets one prompt, no tools, and must return the exact vector. The score is the
-    area under its success curve: reach and reliability in one number.
-  </p>
-  <div class="links">
-    <span><a href="https://github.com/woxtom/equationbench">Source and run receipts</a></span>
-    <span><a href="leaderboard.md">Method and caveats</a></span>
-    <span><a href="data/leaderboard.csv">CSV</a></span>
-    <span><a href="data/leaderboard.json">JSON</a></span>
+  <div class="intro">
+    <div>
+      <h1>Linear systems leaderboard</h1>
+      <p>How large a system can a model solve reliably? Each task gives the model one prompt
+        to solve <b>Ax&nbsp;=&nbsp;b</b> exactly, without tools. Only the complete integer vector earns credit.</p>
+    </div>
+    <div class="downloads">
+      <a href="data/leaderboard.csv" download>↓ CSV</a>
+      <a href="data/leaderboard.json" download>↓ JSON</a>
+    </div>
   </div>
-  <p class="meta" id="meta">Loading leaderboard…</p>
-
-  <div id="board" class="error">Loading…</div>
-
-  <h2>Score against cost</h2>
-  <p class="lede" style="font-size:15px">
-    Up and to the left is better. Cost is the total spend for the run; runs cover different task sets.
-    A filled dot is a model that no other model beats on both axes at once.
-  </p>
-  <div id="chart-cost" class="chart"></div>
-  <p class="legend" id="legend-cost" hidden>
-    <i class="front"></i>cost frontier
-    <i></i>dominated
-  </p>
-
-  <h2>Score against tokens</h2>
-  <p class="lede" style="font-size:15px">
-    The same score against total tokens. Tokens ignore price, so this view shows
-    how much work a model does, not what the work costs. Hover a dot for the
-    input, output, and reasoning split.
-  </p>
-  <div id="chart-tokens" class="chart"></div>
-  <p class="legend" id="legend-tokens" hidden>
-    <i class="front"></i>token frontier
-    <i></i>dominated
-  </p>
-
-  <h2>How to read it</h2>
-  <ul>
-    <li><b>EQB</b> is effective solved levels: 1 plus the area under the isotonic exact-solve curve. Higher is better. The shared scoring grid is whole levels L1–L11, interpolated in log system size. Half levels are diagnostics only.</li>
-    <li>A full level of difficulty solved with 60% probability contributes 0.6 points. The score is not a frontier size or a percentage. Costs and tokens do not affect rank.</li>
-    <li>Missing grid points receive monotone bounds, not invented outcomes. Fitted 100%/0% plateaus can identify untested easy/hard levels; notes disclose these inferences. Bootstrap intervals are conditional on this model and can understate uncertainty at all-pass/all-fail levels.</li>
-    <li><b>Solved</b> counts exact answers over all tasks. <b>Cover</b> counts valid answers over all tasks. Timeouts and provider errors lower cover, not the solve rate.</li>
-    <li><b>Tokens</b> is the whole run, input plus output. Hover for the split. Rows that cover more levels use more tokens.</li>
-    <li>Ranges labeled <b>bounds</b> reflect unresolved levels, not 95% confidence intervals, and are unranked. <b>†</b> marks a finite estimate that fails the ranking rules.</li>
-    <li>Official rows use a direct provider at max effort. Everything else is provisional.</li>
-  </ul>
-
-  <footer>
-    Unofficial. Not peer-reviewed. One measurement, not a general math score.
-    Tasks are regenerated from a published seed, so every row can be re-run.
-    <br>
-    Source: <a href="https://github.com/woxtom/equationbench">github.com/woxtom/equationbench</a>
-  </footer>
+  <p id="meta">Loading leaderboard…</p>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Find a model, lab or route" aria-label="Find a model, lab or route">
+    <label><input id="ranked" type="checkbox"> Ranked only</label>
+    <label><input id="grid" type="checkbox"> All levels measured</label>
+    <span id="count" role="status"></span>
+  </div>
+  <p class="guide">Select a model for per-level counts, ranking notes and the run receipt.</p>
+  <div id="board" tabindex="0" aria-label="Leaderboard" class="wrap">Loading…</div>
+  <div class="caption">
+    <span>Darker cells show higher exact-solve rates.</span>
+    <span class="key">Exact solves
+      <i style="--p:0%"></i>0%
+      <i style="--p:50%"></i>50%
+      <i style="--p:100%"></i>100%
+      <i class="inferred"></i>Inferred
+      <i class="missing"></i>Unknown
+    </span>
+  </div>
+  <p class="fine">≈ includes estimates · * missing cost records · † unranked estimate · bounds indicate unresolved levels</p>
+  <dialog id="detail" aria-labelledby="model-title">
+    <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    <div id="receipt"></div>
+  </dialog>
+  <section>
+    <h2>Score against cost</h2>
+    <p>Higher and further left is better. Filled dots mark runs with no better trade-off among the visible ranked rows.
+      Totals exclude unreturned requests and may omit earlier retries. Cost estimates can differ from subscription charges.
+      Partial and unknown costs are excluded.</p>
+    <label><input id="matched" type="checkbox"> Compare both charts on the same 40 tasks</label>
+    <p class="fine">Use the first five tasks at each level from L4 to L11. Only runs with valid answers and recorded usage on all 40 qualify. EQB stays unchanged.</p>
+    <div id="chart-cost" class="chart"></div>
+    <h2>Score against tokens</h2>
+    <p>Each point uses the recorded token total for the run. Hover or focus a point for the breakdown.
+      Tokenizers and reasoning settings vary by provider.</p>
+    <div id="chart-tokens" class="chart"></div>
+  </section>
+  <section id="method">
+    <h2>One score for reach and reliability</h2>
+    <p><b>EQB</b> starts at 1 and adds the area under the fitted success curve from L1 to L11.
+      The horizontal axis measures log system size. A success rate of 60% across one unit of difficulty adds 0.6 points.</p>
+    <p>Imagine two independent tasks of the same size. At a fitted rate of 60%, the chance of solving
+      at least one is 84% and the chance of solving both is 36%. Giving each equal weight returns 60%.
+      This explains the single score without extra model calls. <a href="https://github.com/woxtom/equationbench/blob/main/docs/ladder.md">Scoring protocol ↗</a></p>
+    <details>
+      <summary>Coverage, ranking and uncertainty</summary>
+      <p>The grid shows observed successes among valid answers. EQB fits a non-increasing curve weighted by valid trials.
+        Stripes mark unmeasured levels whose rates are inferred from fitted plateaus. Unresolved levels produce bounds.
+        The 95% interval resamples tasks and can understate uncertainty when all examples at a level pass or fail.</p>
+      <p>Solved counts exact answers out of all tasks. Coverage counts valid answers out of all tasks.
+        Timeouts and provider errors reduce coverage. Half levels contribute to run totals but carry no score weight.</p>
+      <p>Official rows require a direct provider, maximum effort and full coverage. Provisional and community
+        rows need at least 90% coverage. Each observed scoring level needs at least three valid answers.
+        Cost, effort and tokens carry no rank weight. <a href="leaderboard.md">Full table and notes</a></p>
+    </details>
+  </section>
+  <footer>Unofficial, independently reproducible benchmark of exact linear solving. Results apply to this task bank and route.</footer>
 </main>
-
 <script>
-const fmt = (v, d = 2) => (v == null ? "—" : Number(v).toFixed(d));
-const pct = (v) => (v == null ? "—" : Math.round(v * 100) + "%");
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => v == null ? "—" : Number(v).toFixed(d);
+const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const repo = "https://github.com/woxtom/equationbench/tree/main/";
 
 function scoreCell(r) {
-  if (r.rankable && r.score != null) {
-    const ci = r.score_ci ? ` <span class="ci">${fmt(r.score_ci[0])}–${fmt(r.score_ci[1])}</span>` : "";
-    return fmt(r.score) + ci;
+  if (r.rankable) {
+    const ci = r.score_ci ? `<small>${fmt(r.score_ci[0])}–${fmt(r.score_ci[1])}</small>` : "";
+    return `<b>${fmt(r.score)}</b>${ci}`;
   }
-  if (r.score == null && r.score_bounds) return `${fmt(r.score_bounds[0])}–${fmt(r.score_bounds[1])} <span class="ci">bounds</span>`;
   if (r.score != null) return fmt(r.score) + "†";
-  return "—";
+  return r.score_bounds ? `${fmt(r.score_bounds[0])}–${fmt(r.score_bounds[1])}<small>bounds</small>` : "—";
 }
 
 function compactTokens(n) {
   if (n == null) return "—";
-  if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e6) return fmt(n / 1e6) + "M";
   if (n >= 1e3) return Math.round(n / 1e3) + "k";
   return String(n);
 }
 
-function tokenCell(r) {
-  const total = r.total_tokens || 0;
-  const tip = `input ${compactTokens(r.input_tokens)} · output ${compactTokens(r.output_tokens)} · reasoning ${compactTokens(r.reasoning_tokens)}`;
-  return `<span title="${esc(tip)}">${compactTokens(total)}</span>`;
-}
-
 function costCell(r) {
   if (!r.cost_known || r.cost_usd == null) return "unknown";
-  const star = r.cost_basis === "provider_reported_partial" ? "*" : "";
-  return "$" + fmt(r.cost_usd) + star;
+  const approx = ["estimated", "mixed"].includes(r.cost_basis) ? "≈" : "";
+  return approx + "$" + fmt(r.cost_usd) + (r.cost_partial ? "*" : "");
 }
 
-function shortName(name) {
-  const n = String(name || "");
-  if (/^DeepSeek/i.test(n)) return "DeepSeek";
-  if (/^GLM/i.test(n)) return "GLM";
-  return n.replace(/^GPT-[\d.]+\s*/, "");
+function levelStrip(r, grid) {
+  const cells = grid.map(({level, size}) => {
+    const t = r.levels.find(v => v.level === level);
+    const inferred = r.inferred_levels.includes(level);
+    const label = t?.valid ? `${t.correct}/${t.valid} exact` : inferred ? "inferred" : "unknown";
+    const tip = `L${level} · ${size} variables · ${label}`;
+    const style = t?.valid ? `style="--p:${pct(t.p)}"` : `class="${inferred ? "inferred" : "missing"}"`;
+    return `<i ${style} title="${tip}" aria-label="${tip}" role="img"></i>`;
+  });
+  return `<span class="strip">${cells.join("")}</span>`;
 }
 
-function effortTag(effort) {
-  return { max: "max", high: "high", medium: "med", low: "low" }[effort] || effort || "";
+function showReceipt(r, grid) {
+  const evidence = grid.map(({level, size}) => {
+    const t = r.levels.find(v => v.level === level);
+    const status = r.inferred_levels.includes(level) ? "inferred" : "unknown";
+    return `<tr><td>L${level}</td><td>${size}</td>
+      <td>${t?.valid ? t.correct + "/" + t.valid : "—"}</td>
+      <td>${pct(t?.p)}</td><td>${t?.valid ? pct(t.smoothed) : status}</td>
+      <td>${t ? t.provider_error + t.missing : "—"}</td></tr>`;
+  });
+  const notes = [...r.reasons, ...r.warnings];
+  const basis = {estimated: "estimated", mixed: "includes estimates", recorded: "source unspecified",
+    provider_reported: "provider reported", unknown: "unavailable"}[r.cost_basis];
+  const explanation = r.reach == null ? "" :
+    `<p>EQB ${fmt(r.score)} averages reach (${fmt(r.reach)}) and stability (${fmt(r.stability)}) before rounding.
+       These use the fitted chances of solving at least one or both of two independent tasks.</p>`;
+  $("receipt").innerHTML = `
+    <h2 id="model-title">${esc(r.model.name)}</h2>
+    <p>${esc(r.model.lab)} · ${esc(r.model.provider)} · ${esc(r.effort)} effort · ${esc(r.tier)}</p>
+    ${explanation}
+    <div class="wrap"><table>
+      <thead><tr><th>Level</th><th>Size</th><th>Exact / valid</th><th>Rate</th><th>Fitted</th><th>Lost</th></tr></thead>
+      <tbody>${evidence.join("")}</tbody>
+    </table></div>
+    <p class="fine">Lost counts errors, timeouts and missing responses. A dash in Lost marks a level outside the run.</p>
+    <p>${costCell(r)} (${basis}) · ${compactTokens(r.total_tokens)} tokens · median ${fmt(r.median_latency_ms == null ? null : r.median_latency_ms / 1000, 1)} s</p>
+    ${notes.length ? "<ul>" + notes.map(s => `<li>${esc(s)}</li>`).join("") + "</ul>" : ""}
+    <a href="${repo}${esc(encodeURI(r.run_dir))}">View run receipt ↗</a>`;
+  $("detail").showModal();
+  $("detail").scrollTop = 0;
 }
 
-function scatter(hostId, legendId, rows, cfg) {
-  const pts = rows.filter(
-    (r) => r.rankable && r.score != null && isFinite(cfg.value(r)) && cfg.value(r) > 0
-  );
-  const host = document.getElementById(hostId);
-  const legend = document.getElementById(legendId);
-  if (!pts.length) {
-    host.remove();
-    legend.remove();
+function scatter(host, rows, cost, matched = false) {
+  const value = r => matched ? (cost ? r.matched_cost_usd : r.matched_tokens)
+    : (cost ? r.cost_usd : r.total_tokens);
+  const points = rows.filter(r => r.rankable && Number.isFinite(value(r)) &&
+    (cost ? (matched || r.cost_known && !r.cost_partial) && value(r) >= 0 : value(r) > 0));
+  if (!points.length) {
+    host.innerHTML = "<p>No comparable runs in this selection.</p>";
     return;
   }
-  legend.hidden = false;
-
-  const counts = {};
-  pts.forEach((r) => {
-    const k = r.model?.key || "";
-    counts[k] = (counts[k] || 0) + 1;
-  });
-
-  const frontier = pts.filter(
-    (p) =>
-      !pts.some(
-        (q) =>
-          q !== p &&
-          cfg.value(q) <= cfg.value(p) + 1e-9 &&
-          q.score >= p.score - 1e-9 &&
-          (cfg.value(q) < cfg.value(p) - 1e-9 || q.score > p.score + 1e-9)
-      )
-  );
-  const isFront = new Set(frontier.map((p) => p.run_dir));
-
-  const W = 900, H = 300;
-  const m = { l: 56, r: 20, t: 18, b: 44 };
-  const xmin = cfg.min, xmax = cfg.max;
-  const ymax = Math.ceil(Math.max(...pts.map((p) => p.score))) + 0.6;
-  const lo = Math.log10(xmin), hi = Math.log10(xmax);
-  const X = (v) => m.l + ((Math.log10(v) - lo) / (hi - lo)) * (W - m.l - m.r);
-  const Y = (s) => m.t + (1 - s / ymax) * (H - m.t - m.b);
-
-  const LINE = 'stroke="var(--line)" stroke-width="1"';
-  const MUTED = 'fill="var(--muted)" font-size="11"';
-  const grid = [];
-  for (const [v, label] of cfg.ticks) {
-    const x = X(v);
-    grid.push(`<line x1="${x}" y1="${m.t}" x2="${x}" y2="${H - m.b}" ${LINE} opacity="0.45"/>`);
-    grid.push(`<text x="${x}" y="${H - m.b + 18}" text-anchor="middle" ${MUTED}>${label}</text>`);
-  }
-  for (let s = 0; s <= Math.floor(ymax); s++) {
-    const y = Y(s);
-    grid.push(`<line x1="${m.l}" y1="${y}" x2="${W - m.r}" y2="${y}" ${LINE} opacity="0.45"/>`);
-    grid.push(`<text x="${m.l - 10}" y="${y + 4}" text-anchor="end" ${MUTED}>${s}</text>`);
-  }
-
-  const boxes = pts.map((p) => {
-    const x = X(cfg.value(p));
-    const y = Y(p.score);
-    return [x - 6, y - 6, x + 6, y + 6];
-  });
-  const marks = [];
-  const sorted = [...pts].sort((a, b) => b.score - a.score);
-  for (const p of sorted) {
-    const x = X(cfg.value(p));
-    const y = Y(p.score);
-    const name = shortName(p.model?.name);
-    const label = counts[p.model?.key] > 1 ? `${name} (${effortTag(p.effort)})` : name;
-    const text = `${label} ${p.score.toFixed(2)}`;
-    const w = text.length * 6.2;
-    const fitsRight = x + 9 + w <= W - m.r;
-    const candidates = [
-      ["right", 0],
-      ["left", 0],
-      ["right", 12],
-      ["left", 12],
-      ["right", 24],
-      ["left", 24],
-      ["right", 36],
-      ["left", 36],
-    ];
-    let chosen = null;
-    let fallback = null;
-    for (const [side, dy] of candidates) {
-      if (side === "right" && !fitsRight) continue;
-      const tx = side === "right" ? x + 9 : x - 9;
-      const ty = y + 4 + dy;
-      const b = [side === "right" ? tx : tx - w, ty - 9, side === "right" ? tx + w : tx, ty + 4];
-      if (!fallback) fallback = { tx, ty, side, b };
-      const clash = boxes.some((q) => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]));
-      if (!clash) {
-        chosen = { tx, ty, side, b };
-        break;
+  const width = 1060, height = 310, left = 56, right = width - 44, bottom = height - 50;
+  const positive = points.map(value).filter(x => x > 0);
+  const zero = positive.length !== points.length;
+  const start = left + (zero ? 90 : 0);
+  const lo = positive.length ? Math.floor(Math.log10(Math.min(...positive))) : 0;
+  const hi = positive.length ? Math.max(lo + 1, Math.ceil(Math.log10(Math.max(...positive)))) : 1;
+  const X = x => x === 0 ? left + 22 : start + (Math.log10(x) - lo) / (hi - lo) * (right - start);
+  const Y = y => bottom - y * (bottom - 16) / 11;
+  const unit = (cost ? "Cost in USD" : "Tokens") + (matched ? " for 40 shared tasks" : " per run");
+  const ticks = zero ? [0] : [];
+  if (positive.length) {
+    for (let n = lo; n <= hi; n++) {
+      for (const multiple of [1, 2, 5]) {
+        if (multiple > 1 && (n === hi || hi - lo > 4)) continue;
+        ticks.push(multiple * 10 ** n);
       }
     }
-    const pick = chosen || fallback;
-    boxes.push(pick.b);
-
-    const front = isFront.has(p.run_dir);
-    const fill = front ? 'fill="var(--accent)"' : 'fill="var(--bg)"';
-    marks.push(
-      `<circle cx="${x}" cy="${y}" r="4.5" ${fill} stroke="var(--accent)" stroke-width="1.6"><title>${esc(cfg.tip(p))}</title></circle>`
-    );
-    marks.push(
-      `<text x="${pick.tx}" y="${pick.ty}" text-anchor="${pick.side === "left" ? "end" : "start"}" fill="var(--fg)" font-size="11.5">${esc(text)}</text>`
-    );
   }
-
-  host.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria)}">
-      ${grid.join("")}
-      <line x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}" stroke="var(--line)"/>
-      <line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}" stroke="var(--line)"/>
-      <text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" ${MUTED}>${esc(cfg.axis)}</text>
-      <text transform="translate(15 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" ${MUTED}>EQB</text>
-      ${marks.join("")}
-    </svg>`;
+  const grid = ticks.map(x =>
+    `<path d="M${X(x)} 16V${bottom}"/><text x="${X(x)}" y="${bottom + 20}">${cost ? "$" + Number(x.toPrecision(3)) : compactTokens(x)}</text>`);
+  for (let y = 0; y <= 11; y++) {
+    grid.push(`<path d="M${left} ${Y(y)}H${right}"/><text x="38" y="${Y(y) + 4}">${y}</text>`);
+  }
+  const boxes = points.map(r => [X(value(r)) - 7, Y(r.score) - 7, X(value(r)) + 7, Y(r.score) + 7]);
+  const marks = points.map(p => {
+    const front = !points.some(q => value(q) <= value(p) && q.score >= p.score &&
+      (value(q) < value(p) || q.score > p.score));
+    const x = X(value(p)), y = Y(p.score);
+    const name = `${p.model.name} · ${p.effort}`;
+    const tip = matched ? (cost ? "$" + fmt(value(p)) : compactTokens(value(p)) + " tokens") + " on 40 tasks"
+      : cost ? costCell(p) : `${compactTokens(p.total_tokens)} total, ${compactTokens(p.input_tokens)} input, ${compactTokens(p.output_tokens)} output, ${compactTokens(p.reasoning_tokens)} reasoning`;
+    const label = esc(`${name} · EQB ${fmt(p.score)} · ${tip}`);
+    let mark = `<circle tabindex="0" aria-label="${label}" cx="${x}" cy="${y}" r="5" class="${front ? "front" : ""}"><title>${label}</title></circle>`;
+    // Give each label a free rectangle. The accessible title remains on crowded points.
+    for (const text of [`#${p.rank} ${name}`, `#${p.rank}`]) {
+      const w = text.length * 7.1;
+      for (const dy of [0, 16, -16]) {
+        for (const side of [1, -1]) {
+          const tx = x + 10 * side;
+          const box = [tx - (side < 0 ? w : 0), y + dy - 8, tx + (side > 0 ? w : 0), y + dy + 8];
+          if (box[0] < left || box[2] > width - 5 || box[1] < 0 || box[3] > bottom) continue;
+          if (boxes.some(b => box[2] > b[0] && box[0] < b[2] && box[3] > b[1] && box[1] < b[3])) continue;
+          boxes.push(box);
+          return mark + `<text x="${tx}" y="${y + dy + 4}" text-anchor="${side > 0 ? "start" : "end"}">${esc(text)}</text>`;
+        }
+      }
+    }
+    return mark;
+  });
+  host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="EQB against ${unit}">
+    <g class="axis" text-anchor="middle">${grid.join("")}
+    <text x="${width / 2}" y="${height - 4}">${unit} · log scale${zero ? " · zero shown separately" : ""}</text>
+    <text transform="translate(13 140) rotate(-90)">EQB</text></g>${marks.join("")}</svg>`;
 }
 
-const CHARTS = [
-  {
-    host: "chart-cost",
-    legend: "legend-cost",
-    aria: "EQB against run cost",
-    axis: "cost of the run (USD, log scale)",
-    min: 0.03,
-    max: 22,
-    ticks: [
-      [0.1, "$0.10"],
-      [0.5, "$0.50"],
-      [1, "$1"],
-      [5, "$5"],
-      [10, "$10"],
-    ],
-    value: (r) => r.cost_usd,
-    tip: (p) =>
-      `${shortName(p.model?.name)} (${effortTag(p.effort)}): EQB ${p.score.toFixed(2)}, ` +
-      `cost $${fmt(p.cost_usd)}`,
-  },
-  {
-    host: "chart-tokens",
-    legend: "legend-tokens",
-    aria: "EQB against run token count",
-    axis: "tokens in the run (log scale)",
-    min: 20000,
-    max: 12000000,
-    ticks: [
-      [50000, "50k"],
-      [100000, "100k"],
-      [500000, "500k"],
-      [1000000, "1M"],
-      [5000000, "5M"],
-    ],
-    value: (r) => r.total_tokens,
-    tip: (p) =>
-      `${shortName(p.model?.name)} (${effortTag(p.effort)}): EQB ${p.score.toFixed(2)}, ` +
-      `${compactTokens(p.total_tokens)} tokens ` +
-      `(in ${compactTokens(p.input_tokens)}, out ${compactTokens(p.output_tokens)}, ` +
-      `reasoning ${compactTokens(p.reasoning_tokens)})`,
-  },
-];
-
 function render(data) {
-  const rows = data.rows || [];
-  const meta = document.getElementById("meta");
-  meta.textContent = `${rows.length} rows · ${data.ranked_count} ranked · scoring v${data.scoring_version} · horizon L${data.horizon} · built ${data.generated_at.slice(0, 10)} · season seed ${data.season_seed}`;
-
-  const head = `
-    <table>
-      <thead>
-        <tr>
-          <th class="num">#</th>
-          <th>Model</th>
-          <th>Effort</th>
-          <th class="num">EQB (95% CI)</th>
-          <th class="num">Solved</th>
-          <th class="num">Cover</th>
-          <th class="num">Tokens</th>
-          <th class="num">Cost</th>
-          <th>Note</th>
-        </tr>
-      </thead>
-      <tbody>`;
-
-  const body = rows.map((r) => `
-    <tr>
-      <td class="num">${r.rank ?? "—"}</td>
-      <td class="model">${esc(r.model?.name)}
-        <small>${esc(r.model?.provider)} · ${esc(r.official ? "official" : r.rankable ? "provisional" : "unranked")}</small>
-      </td>
-      <td>${esc(r.effort)}</td>
-      <td class="num">${scoreCell(r)}</td>
-      <td class="num">${r.correct}/${r.n_tasks}</td>
-      <td class="num">${pct(r.coverage)}</td>
-      <td class="num">${tokenCell(r)}</td>
-      <td class="num">${costCell(r)}</td>
-      <td class="note">${esc(r.short_note || "")}</td>
-    </tr>`).join("");
-
-  document.getElementById("board").outerHTML =
-    `<div class="wrap">${head}${body}</tbody></table></div>`;
-
-  CHARTS.forEach((c) => scatter(c.host, c.legend, rows, c));
+  const grid = data.grid;
+  const rows = data.rows;
+  $("meta").textContent = `${rows.length} runs · ${data.ranked_count} ranked · scoring v${data.scoring_version} · horizon L${data.horizon} · seed ${data.season_seed} · updated ${data.generated_at.slice(0, 10)}`;
+  const board = $("board");
+  board.onclick = event => {
+    const button = event.target.closest("button[data-row]");
+    if (button) showReceipt(rows[button.dataset.row], grid);
+  };
+  function refresh() {
+    const query = ($("search").value || "").trim().toLowerCase();
+    const visible = rows.filter(r =>
+      (!$("ranked").checked || r.rankable) &&
+      (!$("grid").checked || grid.every(g => r.levels.some(t => t.level === g.level && t.valid))) &&
+      [r.model.name, r.model.lab, r.model.provider, r.model.model, r.effort].join(" ").toLowerCase().includes(query));
+    $("count").textContent = `${visible.length} of ${rows.length} runs`;
+    const head = `<thead><tr><th>#</th><th>Model / route</th><th>EQB (95% CI)</th>
+      <th class="levels">Variables per system<span class="strip">${grid.map(g => `<span>${g.size}</span>`).join("")}</span></th>
+      <th>Solved</th><th>Cover</th><th>Tokens</th><th>Cost</th></tr></thead>`;
+    const body = visible.map(r => `<tr>
+      <td>${r.rank ?? "—"}</td>
+      <td><button class="model" data-row="${rows.indexOf(r)}" aria-haspopup="dialog">${esc(r.model.name)}
+        <small>${esc(r.model.provider)} · ${esc(r.effort)} · ${r.rankable ? esc(r.tier) : "unranked"}</small></button></td>
+      <td class="score">${scoreCell(r)}</td>
+      <td>${levelStrip(r, grid)}</td>
+      <td>${r.correct}/${r.n_tasks}</td>
+      <td>${pct(r.coverage)}</td>
+      <td>${compactTokens(r.total_tokens)}</td>
+      <td>${costCell(r)}</td></tr>`).join("");
+    board.innerHTML = body ? `<table>${head}<tbody>${body}</tbody></table>` :
+      "<p>No matching runs. Try another search or clear the filters.</p>";
+    scatter($("chart-cost"), visible, true, $("matched").checked);
+    scatter($("chart-tokens"), visible, false, $("matched").checked);
+  }
+  for (const id of ["search", "ranked", "grid", "matched"]) $(id).oninput = refresh;
+  refresh();
 }
 
 fetch("data/leaderboard.json", { cache: "no-cache" })
-  .then((r) => {
+  .then(r => {
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   })
   .then(render)
-  .catch((err) => {
-    document.getElementById("meta").textContent = "";
-    document.getElementById("board").textContent =
-      "Could not load data/leaderboard.json (" + err.message + ").";
+  .catch(err => {
+    $("meta").textContent = "";
+    $("board").textContent = "Could not load leaderboard (" + err.message + ").";
   });
 </script>
 </body>

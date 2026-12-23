@@ -185,3 +185,48 @@ def test_parse_levels_accepts_half_levels():
 def test_run_frontier_rejects_a_half_level_with_no_size():
     result = CliRunner().invoke(app, ["run-frontier", "--all", "--levels", "2.5"])
     assert result.exit_code == 2
+
+
+def test_parallel_models_keep_separate_receipts_and_efforts(tmp_path, monkeypatch):
+    from threading import Barrier
+
+    barrier = Barrier(2, timeout=5)
+    keys = ["hy4-flash", "kimi-k3-2-flash"]
+
+    class Model:
+        def __init__(self, spec):
+            self.spec = spec
+
+        def complete(self, system, prompt, timeout):
+            barrier.wait()
+            return Completion(text="[]", cost_usd=0.01)
+
+    monkeypatch.setattr("equationbench.runner.make_provider", Model)
+    args = [
+        "run-ladder",
+        "-m",
+        ",".join(keys),
+        "--levels",
+        "1",
+        "--tasks-per-level",
+        "1",
+        "--parallel-models",
+        "2",
+        "--out-root",
+        str(tmp_path),
+        "--max-cost",
+        "1",
+    ]
+    runner = CliRunner()
+    plan = runner.invoke(app, [*args, "--dry-run"])
+    assert "2 concurrent calls" in plan.output and "$2 combined" in plan.output
+    assert not list(tmp_path.iterdir())
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    for key, effort in zip(keys, ["high", "max"]):
+        receipt = json.loads((tmp_path / key / "run.json").read_text())
+        assert receipt["model"]["key"] == key
+        assert receipt["model"]["thinking"] == effort
+        assert receipt["status"] == "complete"
+    for bad in (["--out", "x"], ["-m", keys[0]], ["--max-cost", "-1"], ["--all"]):
+        assert runner.invoke(app, [*args, *bad, "--dry-run"]).exit_code == 2

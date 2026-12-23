@@ -80,8 +80,15 @@ the mitigation.
 
 - Official rows will use one declared reasoning setting; the actual level
   reported by the provider is recorded.
-- Cost is provider-reported and shown with a cost basis. Subscription and API
-  list prices are not mixed without a label.
+- Costs come from per-task usage. The builder labels provider-reported,
+  estimated, mixed, legacy and missing records. A zero estimate can occur
+  on a free route. Monetary estimates can differ from subscription usage.
+  Partial records are excluded from the cost chart. Historical trials may
+  lack the cost of earlier retries or interrupted requests.
+- For like-for-like usage comparisons, the website can restrict both charts
+  to the same 40 core tasks at L4–L11. It requires a valid answer on each
+  task and a complete record of the plotted metric. This changes the usage
+  axis only. The JSON and CSV fields are `matched_cost_usd` and `matched_tokens`.
 - Prefer full-grid coverage and predeclared precision sampling. The adaptive
   runner is not implemented. Total cost depends on the selected task set, so
   cost charts are descriptive rather than controlled efficiency comparisons.

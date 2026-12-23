@@ -105,6 +105,26 @@ frontier multiplier, or normalization by the number of tasks/levels. It is
 - Exactly equal point estimates share a rank. Cost, effort labels, and overall
   accuracy do not break score ties.
 
+### Equal credit for reach and stability
+
+Imagine a pair of independent tasks at each measured size, each with fitted
+success probability `p`. At least one correct result has probability
+`1 − (1 − p)²` (reach). Two correct results have probability `p²` (stability).
+Their mean is exactly `p`. Apply each transformation **at the fitted grid
+knots** and take the same trapezoidal sum, including the offset of 1. Linearity
+makes the mean of the two areas exactly EQB before rounding.
+
+At 1/5 fitted success, the two probabilities are 36% and 4%. At 4/5, they
+are 96% and 64%. A single difficult solve therefore helps, and four consistent
+solves help more. The highest observed success alone would treat those cases
+as identical. EQB keeps the same weight for a given difficulty interval
+regardless of which model is being evaluated.
+
+These are interpretations of the fit under independence. They do not measure
+repeatability on identical prompts. The website shows actual counts beside
+the fit. Only EQB determines rank, and unresolved rows have no decomposition.
+Costs and thinking levels stay outside the formula.
+
 ### Missing levels: identification bounds, not fabricated answers
 
 Every whole-level knot must be identified before assigning a ranked point score.
@@ -171,6 +191,34 @@ uv run eqb build-leaderboard --check
 `run-frontier` command is a hidden compatibility alias for `run-ladder`, not a
 way to compute the old rank. Old receipts and `frontier.json` artifacts remain
 historical; the leaderboard recomputes from predictions rather than trusting them.
+
+### Shorter effort comparisons
+
+For provisional effort comparisons, predeclare the following shortcut.
+Measure L4–L11 with five tasks per level. If L4 is 5/5, the fitted prefix
+identifies L1–L3. Otherwise extend to L1–L11 and measure all three easier
+levels. A provider failure at L4 also calls for backfill. Use the same model,
+route, effort and output directory throughout.
+
+```bash
+run=runs/provisional/2026-10/low/example
+uv run eqb run-ladder -m kimi-k3-2-flash --thinking low --levels 4-11 --out "$run" --max-cost 2
+# Only if L4 fell short of 5/5
+uv run eqb run-ladder -m kimi-k3-2-flash --thinking low --levels 1-11 --out "$run" --max-cost 2 --extend
+```
+
+The second command checks that every prior task and its contents survive in
+the larger bank. It reuses valid answers, including wrong ones. The USD limit
+covers the combined receipt. Do not merge outcomes across efforts.
+
+This saves at most 15 calls per effort comparison. Easy levels often cost
+much less per call. In the five ranked, full-grid receipts at commit
+`625ddf2`, omitting L1–L3 would have removed 1.35% of their combined recorded
+cost before backfill. Four retained their EQB exactly. GLM-5.3 Flash max
+had 4/5 at L4 and would need backfill. Skipping L4 as well would lose direct
+evidence about performance on six-variable systems. This shortcut carries
+more uncertainty than measuring the prefix. Reference and community runs
+should use the full grid. The public scoring horizon remains L1–L11.
 
 ## 6. Cost and versioning
 

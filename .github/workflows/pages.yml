@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "docs/index.html"
+      - "docs/style.css"
+      - "Makefile"
       - "data/leaderboard.json"
       - "data/leaderboard.csv"
       - "docs/leaderboard.md"
@@ -29,19 +31,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Assemble site
-        run: |
-          mkdir -p _site/data
-          cp docs/index.html _site/index.html
-          cp docs/leaderboard.md _site/leaderboard.md
-          cp data/leaderboard.json _site/data/leaderboard.json
-          cp data/leaderboard.csv _site/data/leaderboard.csv
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked --extra dev
+      - name: Verify data and assemble site
+        run: make verify site
 
       - uses: actions/configure-pages@v5
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4

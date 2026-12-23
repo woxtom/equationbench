@@ -300,3 +300,125 @@ def test_resume_retries_timeouts(tiny_dataset, fake_provider_factory, tmp_path):
     assert result.summary.correct == 1
     assert result.summary.status_counts.get("timeout") is None
     assert len((out / "predictions.jsonl").read_text().splitlines()) == 1
+
+
+def test_budget_stops_on_equality_and_includes_paid_retries_on_resume(tmp_path, sleeps):
+    bundle = build_ladder_bundle([1], tasks_per_level=3)
+    spec = _spec()
+    error = _failure("upstream 503", "transient")
+    error.cost_usd = 0.25
+    provider = _ScriptedProvider(spec, [error, _success(bundle.tasks[0])])
+    config = RunConfig(
+        model=spec,
+        dataset=bundle,
+        out_dir=tmp_path,
+        concurrency=1,
+        retries=2,
+        provider=provider,
+        max_cost=0.25,
+    )
+    result = run_benchmark(config)
+    assert provider.calls == 1
+    assert result.status == "aborted"
+    assert [p.attempts for p in result.predictions] == [1, 0, 0]
+    assert "cost limit" in result.aborted_reason
+    assert result.summary.total_cost_usd == 0.25
+    assert run_benchmark(config).status == "aborted"
+    assert provider.calls == 1
+    config.max_cost = 1
+    resumed = run_benchmark(config)
+    assert provider.calls == 4
+    assert resumed.status == "complete"
+    assert resumed.summary.total_cost_usd == pytest.approx(0.2503)
+    assert resumed.predictions[0].attempts == 2
+    assert len((tmp_path / "predictions.jsonl").read_text().splitlines()) == 3
+
+
+def test_budget_counts_failed_attempts_and_stops_when_price_is_unknown(tmp_path, sleeps):
+    from equationbench.types import Completion
+
+    bundle = build_ladder_bundle([1], tasks_per_level=3)
+    spec = _spec()
+    error = _failure("upstream 503", "transient")
+    error.usage = {"cost": {"total": 0.1}}
+    provider = _ScriptedProvider(spec, [error, _success(bundle.tasks[0]), Completion(text="[]")])
+    config = RunConfig(
+        model=spec,
+        dataset=bundle,
+        out_dir=tmp_path,
+        concurrency=1,
+        retries=1,
+        provider=provider,
+        max_cost=1,
+    )
+    result = run_benchmark(config)
+    assert provider.calls == 3
+    assert result.status == "aborted"
+    assert "no cost" in result.aborted_reason
+    assert result.summary.total_cost_usd == pytest.approx(0.1001)
+    assert result.predictions[0].usage["retryCostUSD"] == 0.1
+    assert run_benchmark(config).status == "aborted"
+    assert provider.calls == 3
+
+
+def test_resume_rejects_different_effort_or_bank_before_modifying_files(tmp_path):
+    spec = _spec()
+    bank = build_ladder_bundle([1], tasks_per_level=1)
+    provider = _ScriptedProvider(spec, [_success(bank.tasks[0])])
+    config = RunConfig(model=spec, dataset=bank, out_dir=tmp_path, provider=provider)
+    original = run_benchmark(config)
+    assert run_benchmark(config).run_id == original.run_id
+    config.thinking = "low"
+    with pytest.raises(ValueError, match="effort"):
+        run_benchmark(config)
+    config.thinking = None
+    config.dataset = build_ladder_bundle([1, 2], tasks_per_level=1)
+    with pytest.raises(ValueError, match="bank"):
+        run_benchmark(config)
+    assert provider.calls == 1
+    assert json.loads((tmp_path / "run.json").read_text()) == original.metadata
+
+
+def test_extension_only_calls_new_tasks_and_verifies_bank(tmp_path):
+    from dataclasses import replace
+
+    spec = _spec()
+    bundle = build_ladder_bundle([4], tasks_per_level=1)
+    bigger = build_ladder_bundle([1, 2, 3, 4], tasks_per_level=1)
+    provider = _ScriptedProvider(spec, [_success(bundle.tasks[0])])
+    config = RunConfig(model=spec, dataset=bundle, out_dir=tmp_path, provider=provider)
+    original = run_benchmark(config)
+    config.extend = True
+    config.dataset = bigger
+    old = bigger.tasks[-1]
+    bigger.tasks[-1] = replace(old, prompt="tampered")
+    with pytest.raises(ValueError, match="bank"):
+        run_benchmark(config)
+    bigger.tasks[-1] = old
+    extended = run_benchmark(config)
+    assert provider.calls == 4
+    assert extended.predictions[-1] == original.predictions[0]
+    assert extended.summary.total_cost_usd == pytest.approx(0.0004)
+
+
+def test_active_directory_prevents_duplicate_calls(tmp_path, tiny_dataset):
+    import os
+
+    fcntl = pytest.importorskip("fcntl")
+    provider = _ScriptedProvider(_spec(), [_failure("error", "auth")])
+    directory = os.open(tmp_path, os.O_RDONLY)
+    try:
+        fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(ValueError, match="already active"):
+            run_benchmark(
+                RunConfig(
+                    model=_spec(),
+                    dataset=tiny_dataset,
+                    out_dir=tmp_path,
+                    provider=provider,
+                )
+            )
+    finally:
+        os.close(directory)
+    assert provider.calls == 0
+    assert not list(tmp_path.iterdir())

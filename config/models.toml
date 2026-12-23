@@ -1,11 +1,5 @@
-# EquationBench linear pilot slate.
-#
-# Official rows should use a direct, stable provider API. Aggregator routes are
-# useful for exploration but are not eligible for an official row until their
-# provider-error rate is measured and disclosed.
-#
-# To add a model: add a [[models]] entry, run `eqb run-frontier --model <key>`, then
-# rebuild the leaderboard.
+# EquationBench Linear model registry. Keep provider credentials outside the repo.
+# See docs/submission.md for run-ladder and receipt review instructions.
 
 [[models]]
 key = "openai-gpt-6-1-sol"
@@ -215,3 +209,47 @@ thinking = "max"
 division = "standard"
 color = "#38bdf8"
 notes = "DeepSeek V4.1 Flash 1214 snapshot routed through opencode-go; exploratory provisional route."
+
+[[models]]
+key = "subq-savant-1-4-free"
+name = "SubQ Savant 1.4 Free"
+lab = "Subquadratic"
+provider = "opencode-go"
+model = "subq-savant-1.4-free"
+thinking = "max"
+division = "open"
+color = "#2dd4bf"
+notes = "Free long-context reasoning model routed through opencode-go; exploratory provisional route."
+
+[[models]]
+key = "kimi-k3-2-flash"
+name = "Kimi K3.2 Flash"
+lab = "Moonshot AI"
+provider = "opencode-go"
+model = "kimi-k3.2-flash"
+thinking = "max"
+division = "standard"
+color = "#f472b6"
+notes = "Moonshot AI model routed through opencode-go; exploratory provisional route."
+
+[[models]]
+key = "muse-ember-1-1"
+name = "Muse Ember 1.1"
+lab = "Meta"
+provider = "opencode-go"
+model = "muse-ember-1.1"
+thinking = "max"
+division = "standard"
+color = "#c084fc"
+notes = "Meta model routed through opencode-go; exploratory provisional route."
+
+[[models]]
+key = "hy4-flash"
+name = "Hy4 Flash"
+lab = "Tencent"
+provider = "opencode-go"
+model = "hy4-flash"
+thinking = "high"
+division = "standard"
+color = "#34d399"
+notes = "Tencent Hy4 lower-cost tier routed through opencode-go; high is its highest supported effort; exploratory provisional route."

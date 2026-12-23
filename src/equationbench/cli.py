@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import math
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import List, Optional
 
@@ -20,7 +22,7 @@ from .ladder import (
     ladder_manifest,
     size_for_level,
 )
-from .ladder_run import area_from_predictions, bundle_from_receipt, run_ladder
+from .ladder_run import area_from_predictions, bundle_from_receipt, checked_predictions, run_ladder
 from .leaderboard import (
     CSV_OUT,
     JSON_OUT,
@@ -31,8 +33,8 @@ from .leaderboard import (
     stale_outputs,
     write_outputs,
 )
-from .providers import load_models, models_by_key
-from .runner import load_predictions
+from .providers import ProviderError, load_models, models_by_key
+from .runner import slugify
 from .scoring import score_predictions
 from .types import Level, normalize_level
 
@@ -92,6 +94,9 @@ def _resolve_models(
     requested: list[str] = []
     for item in keys or []:
         requested.extend(piece.strip() for piece in item.split(",") if piece.strip())
+    if all_models and requested:
+        console.print("[red]Choose --all or --model, not both.[/red]")
+        raise typer.Exit(2)
     if all_models:
         selected = [m for m in models if m.enabled]
     elif requested:
@@ -261,6 +266,12 @@ def run_ladder_command(
     out: Optional[Path] = typer.Option(
         None, "--out", "-o", help="Run directory (single model only)."
     ),
+    out_root: Optional[Path] = typer.Option(
+        None, "--out-root", help="Resume each model in a separate directory under this path."
+    ),
+    parallel_models: int = typer.Option(
+        1, "--parallel-models", min=1, max=16, help="Models to run simultaneously."
+    ),
     concurrency: int = typer.Option(2, "--concurrency", "-j", min=1, max=16),
     timeout: float = typer.Option(900.0, "--timeout", help="Per-task seconds; 0 means no limit."),
     retries: int = typer.Option(2, "--retries", min=0, max=8),
@@ -268,7 +279,7 @@ def run_ladder_command(
         None, "--thinking", help="Override the model's thinking level."
     ),
     max_cost: Optional[float] = typer.Option(
-        None, "--max-cost", help="Abort a model after this USD cost."
+        None, "--max-cost", min=0, help="Soft USD limit per model including cached costs."
     ),
     bootstrap: int = typer.Option(
         1000, "--bootstrap", min=0, help="EQB area bootstrap replicates."
@@ -284,6 +295,9 @@ def run_ladder_command(
         None, "--season-seed", help="Override the task-bank seed."
     ),
     force: bool = typer.Option(False, "--force", help="Re-run tasks even if cached."),
+    extend: bool = typer.Option(
+        False, "--extend", help="Add levels to a saved run after verifying the original bank."
+    ),
     notes: str = typer.Option("", "--notes", help="Free-form run note."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Print the plan without calling models."),
     include_disabled: bool = typer.Option(False, "--include-disabled"),
@@ -334,6 +348,14 @@ def run_ladder_command(
     if out is not None and len(models) > 1:
         console.print("[red]--out can only be used with one model.[/red]")
         raise typer.Exit(2)
+    if out is not None and out_root is not None:
+        raise typer.BadParameter("Choose --out or --out-root.")
+    if extend and (force or (out is None and out_root is None)):
+        raise typer.BadParameter("--extend needs --out or --out-root and excludes --force.")
+    if max_cost is not None and not math.isfinite(max_cost):
+        raise typer.BadParameter("--max-cost must be finite.")
+    if len({slugify(item.key) for item in models}) != len(models):
+        raise typer.BadParameter("Duplicate model or conflicting output paths.")
 
     seed = _parse_seed(season_seed) if season_seed is not None else DEFAULT_SEASON_SEED
     total_tasks = sum(
@@ -359,22 +381,32 @@ def run_ladder_command(
             f"  • {item.name} [dim]({item.provider}/{item.model}, thinking={thinking or item.thinking})[/dim]"
         )
     console.print(f"  EQB horizon: L{horizon}; whole levels only")
+    parallel_models = min(len(models), parallel_models)
+    console.print(
+        f"  {len(models) * total_tasks} tasks across {len(models)} model(s), "
+        f"up to {parallel_models * min(concurrency, total_tasks)} concurrent calls"
+    )
+    if max_cost is not None:
+        console.print(
+            f"  Soft limit ${max_cost:g}/model (${max_cost * len(models):g} combined). "
+            "In-flight calls can exceed it."
+        )
     if dry_run:
         console.print("[yellow]Dry run: no provider calls made.[/yellow]")
         return
 
-    rows = []
-    for item in models:
-        # The bundle is rebuilt inside run_ladder; print progress by task.
+    def run_one(item):
         def progress(done: int, total: int, prediction) -> None:
             console.print(
-                f"  [{done}/{total}] {prediction.parse_status} {prediction.latency_ms / 1000:.0f}s"
+                f"  {item.key} [{done}/{total}] {prediction.parse_status} "
+                f"{prediction.latency_ms / 1000:.0f}s",
+                markup=False,
             )
 
         result, score, bundle = run_ladder(
             item,
             selected_levels,
-            out_dir=out if len(models) == 1 else None,
+            out_dir=out_root / slugify(item.key) if out_root else out,
             tasks_per_level=tasks_per_level,
             precision_levels=selected_precision_levels,
             precision_tasks=precision_tasks,
@@ -384,6 +416,7 @@ def run_ladder_command(
             thinking=thinking,
             max_cost=max_cost,
             force=force,
+            extend=extend,
             notes=notes,
             season_seed=seed,
             bootstrap_replicates=bootstrap,
@@ -391,8 +424,19 @@ def run_ladder_command(
             on_progress=progress,
         )
         valid = sum(1 for prediction in result.predictions if not prediction.is_infra)
-        rows.append((item, result, score, valid / len(bundle.tasks) if bundle.tasks else 0.0))
         console.print(f"[green]Wrote {result.run_dir / 'eqb.json'}[/green]")
+        return item, result, score, valid / len(bundle.tasks)
+
+    rows = []
+    failed = False
+    with ThreadPoolExecutor(max_workers=parallel_models) as pool:
+        futures = {pool.submit(run_one, item): item for item in models}
+        for future in as_completed(futures):
+            try:
+                rows.append(future.result())
+            except (ValueError, OSError, ProviderError) as exc:
+                failed = True
+                console.print(f"{futures[future].key}: {exc}", style="red", markup=False)
 
     table = Table(title="EQB summary")
     table.add_column("Model")
@@ -401,7 +445,8 @@ def run_ladder_command(
     table.add_column("Cost", justify="right")
     table.add_column("Valid")
     table.add_column("Status")
-    for item, result, score, completion in rows:
+    for item, result, score, completion in sorted(rows, key=lambda row: row[0].key):
+        failed |= result.status != "complete"
         label = score_label({"score": score.score, "score_bounds": score.bounds})
         ci_label = f"{score.ci[0]:.1f}–{score.ci[1]:.1f}" if score.ci is not None else "—"
         cost = "n/a" if not result.summary.cost_known else f"${result.summary.total_cost_usd:.3f}"
@@ -414,6 +459,8 @@ def run_ladder_command(
             result.status,
         )
     console.print(table)
+    if failed:
+        raise typer.Exit(1)
 
 
 @app.command("score")
@@ -433,7 +480,11 @@ def score_command(
         raise typer.Exit(2)
     selected_ids = set(run_json["dataset"]["selected_tasks"])
     tasks = [task for task in bundle.tasks if task.task_id in selected_ids]
-    pred_by_id = {p.task_id: p for p in load_predictions(run / "predictions.jsonl")}
+    try:
+        pred_by_id = checked_predictions(run, tasks, run_json["model"]["key"])
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(2) from exc
     selected_predictions = [pred_by_id[t.task_id] for t in tasks if t.task_id in pred_by_id]
     summary = score_predictions(selected_predictions, tasks)
     try:

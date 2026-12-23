@@ -20,7 +20,7 @@ from .ladder import (
     ladder_manifest,
     ladder_row,
 )
-from .runner import RunConfig, RunResult, run_benchmark
+from .runner import RunConfig, RunResult, load_predictions, run_benchmark
 from .types import (
     Level,
     ModelSpec,
@@ -30,6 +30,7 @@ from .types import (
     normalize_level,
     sha256_text,
 )
+from .verify import grade_response
 
 
 def build_ladder_bundle(
@@ -140,6 +141,26 @@ def bundle_from_receipt(run: Mapping[str, Any]) -> DatasetBundle | None:
     )
 
 
+def checked_predictions(
+    run_dir: Path, tasks: Sequence[Task], model_key: str
+) -> dict[str, Prediction]:
+    """Verify stored grades against raw answers. Never rewrite a submitted receipt."""
+    bank = {task.task_id: task for task in tasks}
+    by_id = {}
+    for prediction in load_predictions(run_dir / "predictions.jsonl", strict=True):
+        task = bank.get(prediction.task_id)
+        if not task or task.task_id in by_id or prediction.model_key != model_key:
+            raise ValueError(f"{run_dir}: duplicate or mismatched prediction {prediction.task_id}")
+        if prediction.is_infra:
+            correct = False
+        else:
+            correct = grade_response(prediction.raw_response, task.answer, task.answer_type).correct
+        if prediction.correct != correct:
+            raise ValueError(f"{run_dir}: raw answer disagrees with grade for {task.task_id}")
+        by_id[task.task_id] = prediction
+    return by_id
+
+
 def area_from_predictions(
     predictions: Sequence[Prediction],
     tasks: Sequence[Task],
@@ -190,6 +211,7 @@ def run_ladder(
     thinking: str | None = None,
     max_cost: float | None = None,
     force: bool = False,
+    extend: bool = False,
     notes: str = "",
     season_seed: int | str = DEFAULT_SEASON_SEED,
     bootstrap_replicates: int = 1000,
@@ -220,6 +242,7 @@ def run_ladder(
             thinking=thinking,
             max_cost=max_cost,
             force=force,
+            extend=extend,
             notes=notes,
             on_progress=on_progress,
         )
@@ -233,7 +256,7 @@ def run_ladder(
 
     valid = sum(1 for prediction in result.predictions if not prediction.is_infra)
     payload = {
-        "model": model.to_dict(),
+        "model": result.metadata["model"],
         "levels_tested": list(levels),
         "tasks_per_level": tasks_per_level,
         "precision_levels": sorted({normalize_level(level) for level in (precision_levels or [])}),

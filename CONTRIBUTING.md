@@ -12,9 +12,7 @@ and the site are welcome.
 
 ```bash
 uv sync --extra dev
-uv run pytest
-uv run ruff check src tests
-uv run eqb ladder --max-level 20
+make verify
 ```
 
 ## Changing the ladder or score
@@ -33,7 +31,7 @@ shared scoring grid, horizon, integration scale, or missing-level policy.
 
 1. Add a `[[models]]` entry to `config/models.toml`.
 2. Prefer a direct, versioned provider API. Disclose the route.
-3. Run the pilot and the official protocol.
+3. Plan the budget and run the full L1–L11 community protocol.
 4. Validate the artifacts and open a pull request as described in
    [`docs/submission.md`](docs/submission.md).
 

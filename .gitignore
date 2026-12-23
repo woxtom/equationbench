@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 dist/
@@ -17,4 +18,6 @@ runs/**/raw/
 .env
 
 site/
-runs/logs/*.log
+_site/
+runs/logs/
+runs/probes/

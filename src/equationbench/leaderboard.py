@@ -21,17 +21,18 @@ from typing import Any
 from . import GENERATOR_VERSION, PROMPT_VERSION, SCORING_VERSION
 from .area import DEFAULT_HORIZON, SCORE_METHOD, AreaScore
 from .ladder import DEFAULT_SEASON_SEED, LADDER_VERSION, level_for_size, size_for_level
-from .ladder_run import area_from_predictions, bundle_from_receipt
-from .runner import load_predictions
+from .ladder_run import area_from_predictions, bundle_from_receipt, checked_predictions
+from .prompts import SYSTEM_PROMPT, prompt_fingerprint
+from .scoring import prediction_cost
 from .stats import percentile
-from .types import Level, Prediction, Task
+from .types import Level, Prediction, Task, sha256_text
 
 DIRECT_PROVIDERS = {"deepseek", "openai"}
-RANKED_TIERS = {"official", "provisional"}
+RANKED_TIERS = {"official", "provisional", "community"}
 MIN_VALID_PER_LEVEL = 3
 MIN_COMPLETION = 0.90
 MIN_TASKS_PER_LEVEL = 5
-OUTPUT_TOKEN_CAP = 65000
+COMPARISON_START = 4
 
 JSON_OUT = Path("data/leaderboard.json")
 CSV_OUT = Path("data/leaderboard.csv")
@@ -73,6 +74,8 @@ CSV_FIELDS = (
     "provider_errors",
     "completion",
     "score",
+    "reach",
+    "stability",
     "score_ci_low",
     "score_ci_high",
     "scoring_version",
@@ -88,7 +91,10 @@ CSV_FIELDS = (
     "cost_usd",
     "cost_known",
     "cost_basis",
+    "cost_partial",
     "cost_per_100_valid",
+    "matched_cost_usd",
+    "matched_tokens",
     "input_tokens",
     "output_tokens",
     "reasoning_tokens",
@@ -111,10 +117,8 @@ def _relative(run_dir: Path, root: Path) -> Path:
 
 
 def tier_for_path(path: Path) -> str:
-    if "official" in path.parts:
-        return "official"
-    if "provisional" in path.parts:
-        return "provisional"
+    if len(path.parts) >= 2 and path.parts[0] == "runs" and path.parts[1] in RANKED_TIERS:
+        return path.parts[1]
     return "probe"
 
 
@@ -160,38 +164,32 @@ def _infra_warnings(infra: Sequence[Prediction]) -> list[str]:
     timeouts = sum(1 for prediction in infra if prediction.parse_status == "timeout")
     if timeouts:
         warnings.append(f"{timeouts} provider timeout(s)")
-    capped = sum(
-        1
-        for prediction in infra
-        if prediction.stop_reason == "length"
-        or int((prediction.usage or {}).get("output") or 0) >= OUTPUT_TOKEN_CAP
-    )
+    capped = sum(prediction.stop_reason == "length" for prediction in infra)
     if capped:
         warnings.append(f"{capped} response(s) hit the output token cap")
     return warnings
 
 
-def _cost_fields(
-    run_dir: Path, predictions: Sequence[Prediction], warnings: list[str]
-) -> dict[str, Any]:
-    """Total cost for a run.  May append a partial-cost warning."""
-    costs = [prediction.cost_usd for prediction in predictions]
-    missing = sum(1 for cost in costs if cost is None)
-    known = bool(costs) and missing == 0
-    total = sum(float(cost or 0.0) for cost in costs)
-    basis = "provider_reported" if known else "unknown"
-    summary_path = run_dir / "summary.json"
-    if missing and summary_path.exists():
-        try:
-            summary_cost = _read_json(summary_path).get("score", {}).get("total_cost_usd")
-        except (json.JSONDecodeError, OSError):
-            summary_cost = None
-        if summary_cost is not None:
-            total = float(summary_cost)
-            known = True
-            basis = "provider_reported_partial"
-            warnings.append(f"cost excludes {missing} call(s) with no cost record")
-    return {"total": total, "known": known, "basis": basis}
+def _cost_fields(predictions: Sequence[Prediction], warnings: list[str]) -> dict[str, Any]:
+    """Sum per-task records, preserving zero prices and legacy cost provenance."""
+    costs = []
+    sources = set()
+    for prediction in predictions:
+        amount = prediction_cost(prediction)
+        if amount is None:
+            continue
+        costs.append(amount)
+        cost = (prediction.usage or {}).get("cost")
+        sources.add(cost.get("totalFromProvider") if isinstance(cost, dict) else None)
+    missing = len(predictions) - len(costs)
+    if missing and costs:
+        warnings.append(f"cost excludes {missing} result(s) with no cost record")
+    basis = "unknown"
+    if costs:
+        basis = "provider_reported" if sources == {True} else "recorded"
+        if False in sources:
+            basis = "estimated" if sources == {False} else "mixed"
+    return {"total": sum(costs), "known": bool(costs), "basis": basis, "partial": bool(missing)}
 
 
 def _usage_totals(predictions: Iterable[Prediction]) -> dict[str, int]:
@@ -203,6 +201,30 @@ def _usage_totals(predictions: Iterable[Prediction]) -> dict[str, int]:
         totals["reasoning"] += int(usage.get("reasoning") or 0)
         totals["total"] += int(usage.get("totalTokens") or 0)
     return totals
+
+
+def _matched_usage(tasks: Sequence[Task], by_id: dict[str, Prediction]) -> dict[str, Any]:
+    """Compare identical L4–L11 core tasks, excluding precision and half levels."""
+    matched = []
+    for task in tasks:
+        if (
+            float(task.level).is_integer()
+            and COMPARISON_START <= task.level <= DEFAULT_HORIZON
+            and task.metadata["task_index"] <= MIN_TASKS_PER_LEVEL
+        ):
+            prediction = by_id.get(task.task_id)
+            if prediction and not prediction.is_infra:
+                matched.append(prediction)
+    required = (DEFAULT_HORIZON - COMPARISON_START + 1) * MIN_TASKS_PER_LEVEL
+    if len(matched) != required:
+        return {"matched_cost_usd": None, "matched_tokens": None}
+    cost = _cost_fields(matched, [])
+    return {
+        "matched_cost_usd": cost["total"] if cost["known"] and not cost["partial"] else None,
+        "matched_tokens": _usage_totals(matched)["total"]
+        if all((p.usage or {}).get("totalTokens") for p in matched)
+        else None,
+    }
 
 
 def _level_rows(
@@ -267,6 +289,8 @@ def _unranked_reasons(
 def _score_fields(score: AreaScore | None) -> dict[str, Any]:
     return {
         "score": score.score if score else None,
+        "reach": score.reach if score else None,
+        "stability": score.stability if score else None,
         "score_ci": list(score.ci) if score and score.ci else None,
         "score_bounds": list(score.bounds) if score else None,
         "censored": score.censored if score else None,
@@ -307,17 +331,25 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
     levels: list[Level] = manifest["levels_included"]
     tasks_per_level = int(manifest["tasks_per_level"])
     tasks = bundle.tasks
-    known_ids = {task.task_id for task in tasks}
-    by_id = {p.task_id: p for p in load_predictions(run_dir / "predictions.jsonl")}
+    by_id = checked_predictions(run_dir, tasks, run["model"]["key"])
 
     warnings: list[str] = []
     recorded_hash = str(run.get("dataset", {}).get("dataset_sha256") or "")
     dataset_hash_ok = bool(recorded_hash and recorded_hash == manifest["dataset_sha256"])
-    if recorded_hash and not dataset_hash_ok:
+    if not dataset_hash_ok:
         warnings.append("dataset hash does not match the regenerated task bank")
-    unknown = set(by_id) - known_ids
-    if unknown:
-        warnings.append(f"{len(unknown)} prediction task ids are outside the task bank")
+    protocol_ok = (
+        manifest["season_seed"] == DEFAULT_SEASON_SEED
+        and recorded.get("ladder_version") == LADDER_VERSION
+        and run.get("generator_version") == GENERATOR_VERSION
+        and run.get("prompt_version") == PROMPT_VERSION
+        and run.get("prompt_fingerprint") == sha256_text(prompt_fingerprint())
+        and run.get("system_prompt_sha256") == sha256_text(SYSTEM_PROMPT)
+        and run.get("config", {}).get("system_prompt") == SYSTEM_PROMPT
+        and set(run["dataset"].get("selected_tasks", [])) == {task.task_id for task in tasks}
+    )
+    if not protocol_ok:
+        warnings.append("receipt differs from the public season, prompt or task selection")
 
     tally = _tally(tasks, by_id)
     score: AreaScore | None
@@ -352,7 +384,7 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
 
     attempted = tally.valid + tally.infra
     latencies = [p.latency_ms for p in tally.valid if p.latency_ms]
-    cost = _cost_fields(run_dir, attempted, warnings)
+    cost = _cost_fields(attempted, warnings)
     usage = _usage_totals(attempted)
 
     model = run.get("model", {})
@@ -379,7 +411,7 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
     common_ok = (
         status == "complete"
         and dataset_hash_ok
-        and not unknown
+        and protocol_ok
         and score_is_finite
         and levels_ok
         and tasks_per_level >= MIN_TASKS_PER_LEVEL
@@ -393,7 +425,14 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
         and route in DIRECT_PROVIDERS
     )
     provisional_ok = common_ok and tier == "provisional" and completion >= MIN_COMPLETION
-    rankable = official_ok or provisional_ok
+    community_ok = (
+        common_ok
+        and tier == "community"
+        and completion >= MIN_COMPLETION
+        and len(attempted) == n_tasks
+        and set(used_levels) == set(range(1, DEFAULT_HORIZON + 1))
+    )
+    rankable = official_ok or provisional_ok or community_ok
     if not rankable and not reasons:
         reasons.append("run does not meet the ranked-row rules")
 
@@ -414,6 +453,7 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
         },
         "effort": effort,
         "cost_basis": cost["basis"],
+        "cost_partial": cost["partial"],
         "dataset_hash_ok": dataset_hash_ok,
         "levels_tested": levels,
         "tasks_per_level": tasks_per_level,
@@ -430,12 +470,15 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
         "cost_usd": cost["total"] if cost["known"] else None,
         "cost_known": cost["known"],
         "cost_per_100_valid": (
-            (cost["total"] / n_valid * 100) if cost["known"] and n_valid else None
+            (cost["total"] / n_valid * 100)
+            if cost["known"] and not cost["partial"] and n_valid
+            else None
         ),
         "input_tokens": usage["input"],
         "output_tokens": usage["output"],
         "reasoning_tokens": usage["reasoning"],
         "total_tokens": usage["total"],
+        **_matched_usage(tasks, by_id),
         "median_latency_ms": round(statistics.median(latencies)) if latencies else None,
         "p95_latency_ms": round(p95) if (p95 := percentile(latencies, 0.95)) is not None else None,
         "levels": level_rows,
@@ -464,6 +507,8 @@ def discover_runs(roots: Iterable[Path]) -> list[Path]:
 def _strength(row: dict[str, Any]) -> tuple:
     return (
         1 if row.get("rankable") else 0,
+        1 if row.get("official") else 0,
+        0 if row.get("tier") == "community" else 1,
         1 if row.get("score") is not None else 0,
         row.get("n_tasks") or 0,
         row.get("valid") or 0,
@@ -509,7 +554,7 @@ def build_payload(
     include_probes: bool = False,
     generated_at: str | None = None,
 ) -> dict[str, Any]:
-    run_roots = [root / "runs" / "official", root / "runs" / "provisional"]
+    run_roots = [root / "runs" / tier for tier in sorted(RANKED_TIERS)]
     if include_probes:
         run_roots.append(root / "runs" / "probes")
     loaded = (load_run(run_dir, bootstrap, root=root) for run_dir in discover_runs(run_roots))
@@ -528,11 +573,16 @@ def build_payload(
         "horizon": DEFAULT_HORIZON,
         "horizon_coordinate": level_for_size(size_for_level(DEFAULT_HORIZON)),
         "bootstrap_replicates": bootstrap,
+        "grid": [
+            {"level": level, "size": size_for_level(level)}
+            for level in range(1, DEFAULT_HORIZON + 1)
+        ],
         "rules": {
             "min_valid_per_level": MIN_VALID_PER_LEVEL,
             "min_completion": MIN_COMPLETION,
             "ranked_tiers": sorted(RANKED_TIERS),
             "score": "EQB = 1 + integral of isotonic success over log-size difficulty",
+            "interpretation": "EQB = (reach + stability) / 2 using knot rates 2p-p² and p²",
             "grid": "whole levels 1 through horizon; half levels are diagnostics only",
             "missing_levels": "monotone bounds; rank only when all grid knots are identified",
             "official_effort": "max",
@@ -558,8 +608,9 @@ def format_cost(row: dict[str, Any]) -> str:
         return "unknown"
     if row.get("cost_usd") is None:
         return "—"
-    suffix = "*" if row.get("cost_basis") == "provider_reported_partial" else ""
-    return f"${row['cost_usd']:.2f}{suffix}"
+    suffix = "*" if row.get("cost_partial") else ""
+    prefix = "≈" if row.get("cost_basis") in {"estimated", "mixed"} else ""
+    return f"{prefix}${row['cost_usd']:.2f}{suffix}"
 
 
 def compact_tokens(value: Any) -> str:
@@ -573,7 +624,7 @@ def compact_tokens(value: Any) -> str:
     return str(n)
 
 
-def markdown_table(rows: Sequence[dict[str, Any]]) -> list[str]:
+def markdown_table(rows: Sequence[dict[str, Any]], *, prefix: str = "") -> list[str]:
     lines = [
         "| # | Model | Effort | Status | EQB (95% CI) | Solved | Cover | Tokens | Cost | Note |",
         "|---:|---|---|---|---:|---:|---:|---:|---:|---|",
@@ -581,7 +632,7 @@ def markdown_table(rows: Sequence[dict[str, Any]]) -> list[str]:
     for row in rows:
         name = row.get("model", {}).get("name") or row.get("run_dir")
         receipt = row.get("run_dir") or ""
-        linked = f"[{name}]({receipt})" if receipt else name
+        linked = f"[{name}]({prefix}{receipt})" if receipt else name
         rankable = row.get("rankable")
         score = score_label(row)
         if score != "—" and not rankable and not row.get("censored"):
@@ -591,7 +642,7 @@ def markdown_table(rows: Sequence[dict[str, Any]]) -> list[str]:
             score = f"{score} ({ci[0]:.2f}–{ci[1]:.2f})"
         cover = row.get("coverage")
         cover_label = f"{cover * 100:.0f}%" if cover is not None else "—"
-        status = "Official" if row.get("official") else ("Provisional" if rankable else "Unranked")
+        status = row["tier"].title() if rankable else "Unranked"
         note = (row.get("short_note") or "").replace("|", "/")
         solved = f"{row.get('correct', 0)}/{row.get('n_tasks', 0)}"
         cells = [
@@ -630,7 +681,13 @@ def render_markdown(payload: dict[str, Any], notes: str) -> str:
         "answers over all tasks. Provider errors lower coverage, not per-level accuracy.",
         "",
     ]
-    return "\n".join(head + markdown_table(payload["rows"])) + "\n\n" + notes.strip() + "\n"
+    prefix = "https://github.com/woxtom/equationbench/tree/main/"
+    return (
+        "\n".join(head + markdown_table(payload["rows"], prefix=prefix))
+        + "\n\n"
+        + notes.strip()
+        + "\n"
+    )
 
 
 def _csv_row(row: dict[str, Any]) -> dict[str, Any]:

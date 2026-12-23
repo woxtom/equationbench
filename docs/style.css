@@ -1,0 +1,158 @@
+:root {
+  color-scheme: light dark;
+  --page: #fcfdfc;
+  --panel: #f0f5f4;
+  --ink: #152b30;
+  --muted: #506568;
+  --line: #d5e0df;
+  --accent: #006a62;
+  --heat: #008477;
+  --empty: #e1e9e7;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101b20;
+    --panel: #192b30;
+    --ink: #eff8f6;
+    --muted: #acbfc3;
+    --line: #31454b;
+    --accent: #6cd9c6;
+    --heat: #36bca9;
+    --empty: #33474c;
+  }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, sans-serif }
+main, nav { max-width: 1220px; margin: auto; padding: 0 30px }
+main { padding-bottom: 54px }
+header { border-bottom: 1px solid var(--line) }
+nav, .brand, .intro, .downloads, .controls, .caption, .key, label { display: flex; align-items: center }
+nav { min-height: 70px; font-weight: 550; font-size: 14px; gap: 26px }
+nav a { color: var(--muted) }
+.brand { margin-right: auto; color: var(--ink); font-size: 19px; letter-spacing: -.6px; gap: 10px }
+.brand svg { color: var(--accent) }
+a { color: var(--accent); text-decoration: none }
+a:hover, button.model:hover { text-decoration: underline; text-underline-offset: 3px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.intro, .caption { justify-content: space-between; gap: 16px; flex-wrap: wrap }
+.intro { margin-top: 44px }
+h1, h2 { letter-spacing: -.04em; line-height: 1.18; margin: 0 0 12px }
+h1 { font-size: clamp(30px, 4vw, 44px); font-weight: 690 }
+h2 { font-size: 26px; margin-top: 42px }
+p { max-width: 82ch; margin: 0 0 12px; color: var(--muted) }
+.intro p { font-size: 16px; max-width: 73ch; margin: 0 }
+b { color: var(--ink) }
+.downloads { gap: 8px; align-self: flex-end }
+.downloads a, input[type=search] {
+  border: 1px solid var(--line); background: var(--page); border-radius: 6px; padding: 8px 12px;
+}
+.downloads a { font: 600 13px/1.5 var(--mono) }
+.downloads a:hover { background: var(--panel); text-decoration: none }
+#meta, .fine, .caption, .guide, footer { color: var(--muted); font-size: 13px }
+#meta { margin: 18px 0 34px; font: 13px/1.6 var(--mono); max-width: none }
+.controls { gap: 18px; font-size: 14px; margin-bottom: 12px; flex-wrap: wrap }
+input[type=search] { font: inherit; width: 268px; color: var(--ink) }
+label { gap: 7px; cursor: pointer }
+input[type=checkbox] { accent-color: var(--accent); height: 16px; width: 16px; margin: 0 }
+#count { margin-left: auto; color: var(--muted); font-size: 13px }
+.wrap { overflow: auto; border-radius: 9px; border: 1px solid var(--line) }
+.wrap > p { margin: 20px }
+table { border-collapse: collapse; width: 100%; font: 14px/1.4 var(--mono); white-space: nowrap }
+td, th { padding: 12px; border-bottom: 1px solid var(--line); text-align: right }
+th { background: var(--panel); color: var(--muted); font: 600 12px/1.45 system-ui, sans-serif }
+th:first-child, td:first-child { text-align: center; color: var(--muted) }
+#board :is(th, td):nth-child(2) { text-align: left }
+#board :is(td, th):last-child { padding-right: 18px }
+tbody tr:last-child td { border-bottom: none }
+tbody tr:hover { background: color-mix(in srgb, var(--heat) 5%, var(--page)) }
+small { display: block; font-size: 12px; font-weight: 400; margin-top: 3px; color: var(--muted) }
+button { color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer }
+button.model { font: 610 15px/1.35 system-ui, sans-serif; letter-spacing: -.01em; text-align: left }
+.model small { letter-spacing: normal }
+.score b { font-size: 17px; color: var(--accent) }
+.levels { text-align: center }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 20px; justify-content: center; gap: 3px }
+.levels .strip { font: 12px/1 var(--mono); margin-top: 6px }
+.strip i, .key i {
+  height: 23px; width: 100%; border-radius: 3px;
+  background: color-mix(in srgb, var(--heat) var(--p), var(--empty));
+}
+.strip i:hover { outline: 1px solid var(--ink) }
+i.inferred { background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 5px) }
+i.missing { background: transparent; border: 1px dashed var(--line) }
+.caption { margin: 14px 0 6px }
+.key { gap: 5px; flex-wrap: wrap }
+.key i { width: 13px; height: 13px; margin-left: 6px }
+.fine { max-width: none }
+.chart { overflow: auto; margin-top: 18px }
+.chart svg { width: 100%; min-width: 820px; display: block; fill: var(--ink); font-size: 12px }
+.chart .axis { fill: var(--muted) }
+.chart path { fill: none; stroke: var(--line); stroke-width: .8 }
+.chart circle { stroke: var(--accent); stroke-width: 2; fill: var(--page) }
+.chart .front { fill: var(--accent) }
+.chart circle:hover, .chart circle:focus { stroke-width: 5 }
+summary { color: var(--accent); cursor: pointer; margin: 18px 0 10px }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 20px }
+dialog {
+  width: min(640px, 94%); padding: 26px; border: 1px solid var(--line);
+  background: var(--page); color: var(--ink); border-radius: 12px;
+}
+dialog::backdrop { background: #05161788 }
+dialog button { float: right; font-size: 24px; width: 32px; line-height: 32px }
+dialog h2 { margin: 0 32px 6px 0 }
+dialog p, dialog ul { font-size: 14px }
+dialog ul { padding-left: 20px; color: var(--muted) }
+dialog td, dialog th { padding: 6px 10px }
+dialog .fine { margin-top: 8px }
+@media (max-width: 760px) {
+  main, nav { padding-inline: 14px }
+  nav { flex-wrap: wrap; gap: 12px; min-height: 58px; font-size: 12px }
+  .brand { font-size: 16px; gap: 6px }
+  .brand svg { width: 24px }
+  .intro { margin-top: 28px }
+  .intro p { font-size: 15px }
+  #meta { margin: 14px 0 20px; font-size: 12px }
+  .controls { gap: 12px; font-size: 13px }
+  input[type=search] { width: 100%; font-size: 16px }
+  .caption { gap: 8px }
+  .wrap, .chart { scrollbar-width: thin }
+  td, th { padding: 10px 6px }
+  button.model { white-space: normal; width: 164px; font-size: 14px }
+  .score { font-size: 12px }
+  small { font-size: 11px }
+  dialog { padding: 16px }
+}
+@media (max-width: 430px) {
+  nav { padding-block: 12px; justify-content: space-between; gap: 8px }
+  .brand { width: 100% }
+  #count { width: 100% }
+}
+@media (max-width: 620px) {
+  #board table, #board thead, #board tbody { display: block }
+  #board tr {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 12px 10px;
+    gap: 10px 5px;
+    border-bottom: 1px solid var(--line);
+  }
+  #board tbody tr:last-child { border-bottom: 0 }
+  #board tr:has(th) { background: var(--panel) }
+  #board :is(td, th) { border: 0; padding: 0 }
+  #board :is(td, th):nth-child(4) { grid-column: 1 / -1 }
+  #board .strip { grid-auto-columns: 1fr }
+  .strip i { height: 13px }
+  #board th:nth-child(n+5), #board td:nth-child(7) { display: none }
+  #board td:nth-child(n+5) { font-size: 12px; color: var(--muted); padding: 0 }
+  #board td:nth-child(5) { grid-column: 1/3; grid-row: 3; text-align: left }
+  #board td:nth-child(5)::before { content: "Solved " }
+  #board td:nth-child(6) { grid-column: 1/4; grid-row: 3; text-align: center }
+  #board td:nth-child(6)::before { content: "Cover " }
+  #board td:nth-child(8) { grid-column: 3; grid-row: 3 }
+  button.model { width: 100% }
+  .key { gap: 3px; font-size: 12px }
+  .key i { width: 11px; height: 11px; margin-left: 3px }
+  dialog :is(td, th) { font-size: 11px; padding: 6px 4px }
+}

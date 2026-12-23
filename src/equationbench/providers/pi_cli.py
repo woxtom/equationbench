@@ -174,8 +174,10 @@ class PiCliProvider:
                 return last_error
 
             parsed = self._parse_stdout(process.stdout or "")
+            # The runner owns retries and the cost limit. Never silently
+            # repeat an empty or failed request inside the adapter.
             if parsed.get("error"):
-                last_error = Completion(
+                return Completion(
                     text=parsed.get("text", ""),
                     usage=parsed.get("usage", {}),
                     cost_usd=parsed.get("cost_usd"),
@@ -188,17 +190,13 @@ class PiCliProvider:
                     raw_stdout=process.stdout,
                     raw_stderr=process.stderr,
                 )
-                if parsed.get("error_kind") in ("billing", "auth", "bad_model"):
-                    return last_error
-                if attempt == 0:
-                    continue
-                return last_error
 
             text = parsed.get("text", "")
             if not text.strip():
-                last_error = Completion(
+                return Completion(
                     text="",
                     usage=parsed.get("usage", {}),
+                    cost_usd=parsed.get("cost_usd"),
                     latency_ms=elapsed,
                     model_info=parsed.get("model_info", {}),
                     stop_reason=parsed.get("stop_reason"),
@@ -208,9 +206,6 @@ class PiCliProvider:
                     raw_stdout=process.stdout,
                     raw_stderr=process.stderr,
                 )
-                if attempt == 0:
-                    continue
-                return last_error
             return Completion(
                 text=text,
                 usage=parsed.get("usage", {}),
@@ -223,7 +218,9 @@ class PiCliProvider:
                 raw_stderr=process.stderr,
             )
         return last_error or Completion(
-            text="", latency_ms=int((time.perf_counter() - started) * 1000), error="unknown provider failure"
+            text="",
+            latency_ms=int((time.perf_counter() - started) * 1000),
+            error="unknown provider failure",
         )
 
     @staticmethod

@@ -104,9 +104,7 @@ class OpenAICompatProvider:
         message = choices[0].get("message") or {}
         text = message.get("content") or ""
         if isinstance(text, list):
-            text = "".join(
-                block.get("text", "") for block in text if isinstance(block, dict)
-            )
+            text = "".join(block.get("text", "") for block in text if isinstance(block, dict))
         usage = data.get("usage") or {}
         input_tokens = int(usage.get("prompt_tokens", 0) or 0)
         output_tokens = int(usage.get("completion_tokens", 0) or 0)
@@ -130,10 +128,14 @@ class OpenAICompatProvider:
         if isinstance(reported_cost, (int, float)):
             cost = float(reported_cost)
         elif self.spec.price_input is not None or self.spec.price_output is not None:
-            cost = (
-                input_tokens / 1_000_000 * (self.spec.price_input or 0)
-                + output_tokens / 1_000_000 * (self.spec.price_output or 0)
-            )
+            cost = input_tokens / 1_000_000 * (
+                self.spec.price_input or 0
+            ) + output_tokens / 1_000_000 * (self.spec.price_output or 0)
+        if cost is not None:
+            normalized_usage["cost"] = {
+                "total": cost,
+                "totalFromProvider": isinstance(reported_cost, (int, float)),
+            }
         return Completion(
             text=text,
             usage=normalized_usage,

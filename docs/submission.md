@@ -1,100 +1,79 @@
-# Submitting a Run
+# Submitting a run
 
-EquationBench accepts two kinds of rows:
+Community results share the same EQB ranking and carry a **Community** label.
+Pull request review precedes publication. Contributors run the harness with
+their own provider credentials and decide how much to spend.
 
-1. **Official runs** produced by the maintainers with the public harness.
-2. **Community runs** submitted with complete artifacts and reviewed before being
-   marked as community results.
+## 1. Set up
 
-A row is not official until it has a clean run receipt, full coverage of the
-declared task bank, and a provider/route disclosure.
-
-## 1. Install and verify
+Use Python 3.11+ and uv. From a checkout of this repository, run
 
 ```bash
-git clone <this-repo> equationbench
-cd equationbench
-uv sync --extra dev
-uv run pytest
-uv run eqb ladder --max-level 20
+uv sync --locked --extra dev
+make verify
+uv run eqb list-models
 ```
 
-## 2. Add a model
+Most entries use the Pi CLI. Install Pi separately and authenticate the named
+provider locally. Keep keys outside the repository. For a compatible HTTP
+endpoint, set `provider_kind = "openai-compatible"`, `base_url` and the
+name of an environment variable in `api_key_env`. Never embed credentials
+in a URL, headers, flags or notes. Configuration and command lines are public
+in a receipt.
 
-Add a `[[models]]` block to `config/models.toml`:
+## 2. Choose a model
+
+Reuse a registry entry or add one to `config/models.toml`. Prefer a versioned
+model ID. A new key distinguishes a different route.
 
 ```toml
 [[models]]
 key = "my-lab-my-model"
 name = "My Model"
 lab = "My Lab"
-provider = "openai"
+provider = "my-provider"
 model = "my-model-versioned-id"
-thinking = "max"
-division = "standard"
-color = "#5eead4"
-notes = "Direct API; versioned model id; pricing source and date."
+thinking = "high"
 ```
 
-Prefer a direct, versioned API. Aggregator routes are allowed for exploration,
-but an official row must disclose the route and have a measured provider-error
-rate.
+## 3. Plan and run
 
-## 3. Run the protocol
+Review the [protocol](ladder.md) before starting. Choose the route, effort,
+timeout, budget and any precision tasks in advance. Keep the default season
+seed and shared horizon. Measure five core tasks at every whole level L1–L11.
+Half levels are optional diagnostics.
 
-Use `eqb run-ladder --model my-lab-my-model --levels 1-11`. The adaptive
-runner is not wired yet. Scoring v3 integrates success over a shared grid:
-
-- Run 5 core tasks at every whole level L1–L11.
-- Use a predeclared precision allocation of up to 5 extra tasks per level.
-- Do not stop merely because the success rate crosses 50%.
-- Half levels are optional diagnostics, not scoring knots.
-- Missing scoring levels can produce bounds and an unranked row. Inferred
-  monotone plateaus are disclosed; full measured coverage is preferable.
-- A horizon extension must apply to all compared rows, not just one model.
-- Record raw responses, usage, cost, latency, provider, route, and reasoning level.
-
-## 4. Validate the artifacts
-
-A run directory must contain:
-
-```
-run.json            # model, provider, route, task bank hash, config, timestamps
-predictions.jsonl   # one row per task: level, n, task_id, response, status, usage
-summary.json        # eqb area score, interval/bounds, cost, completion rate
-eqb.json            # v3 score, horizon, inferred/unresolved/ignored levels
+```bash
+run=runs/community/my-lab-my-model-high
+uv run eqb run-ladder -m my-lab-my-model --out "$run" --dry-run
+uv run eqb run-ladder -m my-lab-my-model --out "$run" --max-cost 2
 ```
 
-Check:
+The second command makes provider calls. Adjust the example USD limit before
+running. It counts recorded costs, including cached results. In-flight requests
+can finish over budget. A successful call without a price stops a capped run.
+Resume with the same command to retry infrastructure failures and missing tasks.
+Keep unsuccessful model answers. Avoid `--force`, which replaces cached results.
 
-- `run.json` task ids match the published ladder bank;
-- the task-bank hash matches;
-- every level has at least 3 valid tasks;
-- provider errors and timeouts are marked `infra`, not `wrong`;
-- all whole-level scoring knots are identified, or the row explicitly shows bounds;
-- scoring version and horizon match the comparison;
-- at least 90% of all tasks are valid for a provisional ranked row (100% for official);
-- cost basis and pricing source are recorded.
+## 4. Validate and submit
 
-## 5. Open a pull request
+Include the four files listed in [runs/README.md](../runs/README.md). Disclose
+the exact model version, route, effort, decoding settings, token limits, pricing
+source and any recovery steps. Inspect raw responses and errors for secrets or
+private metadata before sharing. Stop and rotate an exposed key before publishing.
 
-Add:
+```bash
+uv run eqb build-leaderboard
+make verify
+```
 
-- the `[[models]]` entry;
-- the run directory under `runs/community/<run-id>/`;
-- a short disclosure note: provider, route, model version, reasoning setting,
-  temperature, max tokens, pricing source, and anything unusual.
+The builder verifies task hashes and regrades raw answers. Every scheduled
+task needs a record, including failures. Ranked community runs require a
+completed run, at least 90% valid responses, at least three valid trials per
+scoring level and an identified score. A receipt cannot independently prove
+provider identity. Reviewers check model and effort metadata before merging.
 
-Do not edit predictions. Do not hide failed or provider-error tasks. A run with
-a mismatched hash, missing coverage, or unexplained infrastructure failures will
-be rejected or shown as unranked.
-
-## 6. Verification
-
-A sealed holdout for verifying top community rows is planned but not implemented
-yet.
-
-## Code of conduct
-
-Be precise about what the row measures. Do not claim state-of-the-art from a
-single noisy run, a censored row, or a non-comparable reasoning setting.
+Open a pull request with the run, any registry change and generated outputs.
+Keep the predictions intact. A community entry cannot displace a ranked
+maintainer receipt for the same model key, effort and route. The full table
+keeps one representative receipt per configuration.

@@ -30,6 +30,8 @@ class AreaScore:
     score: float | None
     bounds: tuple[float, float]
     ci: tuple[float, float] | None = None
+    reach: float | None = None
+    stability: float | None = None
     censored: str | None = None
     horizon: int = DEFAULT_HORIZON
     horizon_coordinate: float = 0.0
@@ -87,7 +89,7 @@ def _fit(
         upper.append(high)
     return (
         (_integral(coordinates, lower), _integral(coordinates, upper)),
-        fitted,
+        lower,
         inferred,
         unresolved,
     )
@@ -125,8 +127,15 @@ def estimate_area(
     if not ordered:
         raise ValueError("no valid whole-level outcomes within the scoring horizon")
     coordinates = [level_for_size(size_for_level(level)) for level in range(1, horizon + 1)]
-    bounds, fitted, inferred, unresolved = _fit(ordered, horizon, coordinates)
+    bounds, grid, inferred, unresolved = _fit(ordered, horizon, coordinates)
     point = None if unresolved else bounds[0]
+    # Two independent tasks at each knot: at least one success vs both.
+    # Their mean rate is exactly p. Keep the original integral for ranking
+    # to preserve exact ties and the published floating-point scores.
+    reach = stability = None
+    if point is not None:
+        reach = _integral(coordinates, [p * (2 - p) for p in grid])
+        stability = _integral(coordinates, [p * p for p in grid])
     ci = None
     if point is not None and bootstrap_replicates:
         rng = random.Random(bootstrap_seed)
@@ -144,6 +153,8 @@ def estimate_area(
         ci = (percentile(lows, alpha), percentile(highs, 1 - alpha))
     return AreaScore(
         score=point,
+        reach=reach,
+        stability=stability,
         bounds=bounds,
         ci=ci,
         censored="incomplete" if unresolved else None,
@@ -156,9 +167,9 @@ def estimate_area(
                 "valid": r.valid,
                 "correct": r.correct,
                 "p": r.p,
-                "smoothed": p,
+                "smoothed": grid[int(r.level) - 1],
             }
-            for r, p in zip(ordered, fitted)
+            for r in ordered
         ],
         inferred_levels=inferred,
         unresolved_levels=unresolved,

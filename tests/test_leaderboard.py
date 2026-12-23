@@ -179,3 +179,102 @@ def test_active_outputs_retire_composite_and_band():
     page = (ROOT / "docs/index.html").read_text()
     assert ".composite" not in page and "bandCell" not in page
     assert "EQB-L" not in page and "EQB-C" not in page
+
+
+def test_community_is_distinct_from_official_and_requires_published_protocol(tmp_path):
+    import json
+
+    source = ROOT / "runs/official/2026-10/deepseek-v4-1-flash"
+    submitted = tmp_path / "runs/community/official/submission"
+    shutil.copytree(source, submitted)
+    payload = builder.build_payload(tmp_path, bootstrap=0)
+    (row,) = payload["rows"]
+    assert row["tier"] == "community" and not row["official"] and row["rank"] == 1
+    assert row["score"] == pytest.approx((row["stability"] + row["reach"]) / 2)
+    assert "Community" in builder.render_markdown(payload, "")
+    run = json.loads((submitted / "run.json").read_text())
+    run["config"]["system_prompt"] = "Different prompt"
+    (submitted / "run.json").write_text(json.dumps(run))
+    row = builder.load_run(submitted, 0, root=tmp_path)
+    assert not row["rankable"]
+    assert "prompt" in row["short_note"]
+
+
+@pytest.mark.parametrize("tamper", ["grade", "duplicate", "malformed"])
+def test_builder_rejects_corrupt_predictions(tmp_path, tamper):
+    import json
+
+    root = _tiny_repo(tmp_path)
+    path = next(root.rglob("predictions.jsonl"))
+    lines = path.read_text().splitlines()
+    if tamper == "grade":
+        first = json.loads(lines[0])
+        first["correct"] = not first["correct"]
+        lines[0] = json.dumps(first)
+    elif tamper == "duplicate":
+        lines.append(lines[0])
+    else:
+        lines.append("{")
+    path.write_text("\n".join(lines) + "\n")
+    with pytest.raises(ValueError, match="grade|duplicate|invalid"):
+        builder.build_payload(root, bootstrap=0)
+
+
+def test_cost_handles_zero_estimates_missing_records_and_usage_fallback():
+    from equationbench.types import Prediction
+
+    def prediction(cost):
+        return Prediction(
+            task_id="example",
+            model_key="x",
+            raw_response="[]",
+            parsed_answer="[]",
+            correct=False,
+            parse_status="wrong",
+            usage={"cost": cost},
+        )
+
+    free = prediction({"total": 0, "totalFromProvider": False})
+    costs = builder._cost_fields([free], [])
+    assert costs == {"total": 0, "known": True, "basis": "estimated", "partial": False}
+    paid = prediction({"total": 0.25, "totalFromProvider": True})
+    costs = builder._cost_fields([free, paid, prediction({})], [])
+    assert costs == {"total": 0.25, "known": True, "basis": "mixed", "partial": True}
+
+
+def test_matched_usage_only_counts_common_core_tasks():
+    from equationbench.ladder_run import build_ladder_bundle
+    from equationbench.types import Prediction
+
+    bundle = build_ladder_bundle(
+        [1, *range(4, 12), 10.5], precision_levels=[9, 10, 11], precision_tasks=5
+    )
+    predictions = {
+        task.task_id: Prediction(
+            task_id=task.task_id,
+            model_key="m",
+            raw_response="[]",
+            parsed_answer="[]",
+            correct=False,
+            parse_status="wrong",
+            usage={"totalTokens": 10},
+            cost_usd=0.25,
+        )
+        for task in bundle.tasks
+    }
+    predictions[bundle.tasks[0].task_id].cost_usd = None
+    assert builder._matched_usage(bundle.tasks, predictions) == {
+        "matched_cost_usd": 10,
+        "matched_tokens": 400,
+    }
+    first = predictions[bundle.tasks[5].task_id]
+    first.cost_usd = None
+    assert builder._matched_usage(bundle.tasks, predictions) == {
+        "matched_cost_usd": None,
+        "matched_tokens": 400,
+    }
+    first.parse_status = "timeout"
+    assert builder._matched_usage(bundle.tasks, predictions) == {
+        "matched_cost_usd": None,
+        "matched_tokens": None,
+    }

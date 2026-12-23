@@ -1,4 +1,4 @@
-.PHONY: install test lint ladder measure leaderboard leaderboard-check verify clean
+.PHONY: install test lint ladder measure leaderboard leaderboard-check verify site clean
 
 install:
 	uv sync --extra dev
@@ -21,7 +21,12 @@ leaderboard:
 leaderboard-check:
 	uv run eqb build-leaderboard --check
 
-verify: test ladder leaderboard-check
+verify: lint test measure leaderboard-check
+
+site:
+	mkdir -p site/data
+	cp docs/index.html docs/style.css docs/leaderboard.md site/
+	cp data/leaderboard.json data/leaderboard.csv site/data/
 
 clean:
 	rm -rf .pytest_cache .ruff_cache site
