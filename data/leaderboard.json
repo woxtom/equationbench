@@ -1,13 +1,13 @@
 {
   "bootstrap_replicates": 2000,
-  "generated_at": "2026-11-09T08:03:18+00:00",
+  "generated_at": "2026-12-23T03:46:51+00:00",
   "generator": "eqb build-leaderboard",
   "generator_version": "2.0.0",
   "horizon": 11,
   "horizon_coordinate": 10.965784284662087,
   "ladder_version": "1",
   "prompt_version": "1.0",
-  "ranked_count": 9,
+  "ranked_count": 12,
   "rows": [
     {
       "accuracy": 0.72,
@@ -541,6 +541,208 @@
       "warnings": []
     },
     {
+      "accuracy": 0.8727272727272727,
+      "censored": null,
+      "completion": 1.0,
+      "correct": 48,
+      "cost_basis": "provider_reported",
+      "cost_known": true,
+      "cost_per_100_valid": 4.751065636363636,
+      "cost_usd": 2.6130861,
+      "coverage": 1.0,
+      "dataset_hash_ok": true,
+      "effort": "max",
+      "finished_at": "2026-12-23T03:46:51+00:00",
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [],
+      "input_tokens": 78206,
+      "level_task_counts": {
+        "1": 5,
+        "10": 5,
+        "11": 5,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 5,
+          "level": 1,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 3,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 2,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 4,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 3,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 5,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 4,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 5,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 8,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 4,
+          "level": 6,
+          "missing": 0,
+          "p": 0.8,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 0.95,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 7,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 12,
+          "smoothed": 0.95,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 8,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 15,
+          "smoothed": 0.95,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 9,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 19,
+          "smoothed": 0.95,
+          "valid": 5
+        },
+        {
+          "correct": 3,
+          "level": 10,
+          "missing": 0,
+          "p": 0.6,
+          "provider_error": 0,
+          "size": 24,
+          "smoothed": 0.6,
+          "valid": 5
+        },
+        {
+          "correct": 1,
+          "level": 11,
+          "missing": 0,
+          "p": 0.2,
+          "provider_error": 0,
+          "size": 30,
+          "smoothed": 0.2,
+          "valid": 5
+        }
+      ],
+      "levels_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "median_latency_ms": 250959,
+      "missing": 0,
+      "model": {
+        "key": "deepseek-v4-1-flash-opencode-go",
+        "lab": "DeepSeek",
+        "model": "deepseek-v4.1-flash",
+        "name": "DeepSeek V4.1 Flash 1214 (opencode-go)",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 55,
+      "note": "Full scoring grid L1-L11, 5 core tasks/level, max effort, opencode-go route (DeepSeek V4.1 Flash 1214 snapshot).",
+      "official": false,
+      "output_tokens": 4335592,
+      "p95_latency_ms": 1697767,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 0,
+      "rank": 4,
+      "rankable": true,
+      "reasoning_tokens": 4333362,
+      "reasons": [],
+      "run_dir": "runs/provisional/2026-10/high/deepseek-v4-1-flash-opencode-go",
+      "run_id": "20261222T150230Z-deepseek-v4-1-flash-opencode-go-8924cf19",
+      "score": 9.995770577552488,
+      "score_bounds": [
+        9.995770577552488,
+        9.995770577552488
+      ],
+      "score_ci": [
+        9.412070584307726,
+        10.485853499176923
+      ],
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.0",
+      "short_note": "nonzero success at the shared horizon; consider extending it",
+      "solved_rate": 0.8727272727272727,
+      "status": "complete",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 4413798,
+      "unresolved_levels": [],
+      "valid": 55,
+      "warnings": [
+        "nonzero success at the shared horizon; consider extending it"
+      ]
+    },
+    {
       "accuracy": 0.6933333333333334,
       "censored": null,
       "completion": 1.0,
@@ -730,7 +932,7 @@
       ],
       "precision_tasks": 5,
       "provider_errors": 0,
-      "rank": 4,
+      "rank": 5,
       "rankable": true,
       "reasoning_tokens": 7174182,
       "reasons": [],
@@ -755,6 +957,206 @@
       "total_tokens": 7538659,
       "unresolved_levels": [],
       "valid": 75,
+      "warnings": []
+    },
+    {
+      "accuracy": 0.8,
+      "censored": null,
+      "completion": 1.0,
+      "correct": 44,
+      "cost_basis": "provider_reported",
+      "cost_known": true,
+      "cost_per_100_valid": 0.9182161963636365,
+      "cost_usd": 0.505018908,
+      "coverage": 1.0,
+      "dataset_hash_ok": true,
+      "effort": "high",
+      "finished_at": "2026-11-09T12:12:43+00:00",
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [],
+      "input_tokens": 74607,
+      "level_task_counts": {
+        "1": 5,
+        "10": 5,
+        "11": 5,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 5,
+          "level": 1,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 3,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 2,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 4,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 3,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 5,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 4,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 5,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 8,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 6,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 7,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 12,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 8,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 15,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 4,
+          "level": 9,
+          "missing": 0,
+          "p": 0.8,
+          "provider_error": 0,
+          "size": 19,
+          "smoothed": 0.8,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 10,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 24,
+          "smoothed": 0.0,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 30,
+          "smoothed": 0.0,
+          "valid": 5
+        }
+      ],
+      "levels_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "median_latency_ms": 126428,
+      "missing": 0,
+      "model": {
+        "key": "meta-muse-spark-1-3-contributor",
+        "lab": "Meta",
+        "model": "muse-spark-1.3-contributor",
+        "name": "Muse Spark 1.3 Contributor",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 55,
+      "note": "High-effort provisional full grid: L1-L11, 5 core tasks/level.",
+      "official": false,
+      "output_tokens": 2487782,
+      "p95_latency_ms": 1102585,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 0,
+      "rank": 6,
+      "rankable": true,
+      "reasoning_tokens": 2472808,
+      "reasons": [],
+      "run_dir": "runs/provisional/2026-10/high/meta-muse-spark-1-3-contributor",
+      "run_id": "20261109T110032Z-meta-muse-spark-1-3-contributor-8924cf19",
+      "score": 9.291025947549853,
+      "score_bounds": [
+        9.291025947549853,
+        9.291025947549853
+      ],
+      "score_ci": [
+        8.88418280448227,
+        9.494447519083643
+      ],
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.0",
+      "short_note": "",
+      "solved_rate": 0.8,
+      "status": "complete",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 2563293,
+      "unresolved_levels": [],
+      "valid": 55,
       "warnings": []
     },
     {
@@ -903,7 +1305,7 @@
       ],
       "precision_tasks": 5,
       "provider_errors": 0,
-      "rank": 5,
+      "rank": 7,
       "rankable": true,
       "reasoning_tokens": 4253146,
       "reasons": [],
@@ -1075,7 +1477,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 6,
+      "rank": 8,
       "rankable": true,
       "reasoning_tokens": 103414,
       "reasons": [],
@@ -1247,7 +1649,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 7,
+      "rank": 9,
       "rankable": true,
       "reasoning_tokens": 52664,
       "reasons": [],
@@ -1386,7 +1788,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 8,
+      "rank": 10,
       "rankable": true,
       "reasoning_tokens": 28866,
       "reasons": [],
@@ -1413,6 +1815,209 @@
       "valid": 25,
       "warnings": [
         "monotone plateau inferred at levels [1, 2, 7, 8, 9, 10, 11]"
+      ]
+    },
+    {
+      "accuracy": 0.35185185185185186,
+      "censored": null,
+      "completion": 0.9818181818181818,
+      "correct": 19,
+      "cost_basis": "provider_reported_partial",
+      "cost_known": true,
+      "cost_per_100_valid": 1.2732589814814814,
+      "cost_usd": 0.68755985,
+      "coverage": 0.9818181818181818,
+      "dataset_hash_ok": true,
+      "effort": "max",
+      "finished_at": "2026-11-12T12:03:45+00:00",
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [],
+      "input_tokens": 73339,
+      "level_task_counts": {
+        "1": 5,
+        "10": 5,
+        "11": 5,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 5,
+          "level": 1,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 3,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 2,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 4,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 3,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 5,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 4,
+          "level": 4,
+          "missing": 0,
+          "p": 0.8,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 0.8,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 5,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 8,
+          "smoothed": 0.0,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 6,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 0.0,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 7,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 12,
+          "smoothed": 0.0,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 8,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 15,
+          "smoothed": 0.0,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 9,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 1,
+          "size": 19,
+          "smoothed": 0.0,
+          "valid": 4
+        },
+        {
+          "correct": 0,
+          "level": 10,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 24,
+          "smoothed": 0.0,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 30,
+          "smoothed": 0.0,
+          "valid": 5
+        }
+      ],
+      "levels_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "median_latency_ms": 501581,
+      "missing": 0,
+      "model": {
+        "key": "zai-glm-5-3-flash",
+        "lab": "Z.ai",
+        "model": "glm-5.3-flash",
+        "name": "GLM-5.3 Flash",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 55,
+      "note": "Full scoring grid L1-L11, 5 core tasks/level, max effort, opencode-go route.",
+      "official": false,
+      "output_tokens": 1353118,
+      "p95_latency_ms": 959058,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 1,
+      "rank": 11,
+      "rankable": true,
+      "reasoning_tokens": 1334871,
+      "reasons": [],
+      "run_dir": "runs/provisional/2026-10/high/zai-glm-5-3-flash-fullgrid",
+      "run_id": "20261112T092503Z-zai-glm-5-3-flash-8924cf19",
+      "score": 4.419134677384474,
+      "score_bounds": [
+        4.419134677384474,
+        4.419134677384474
+      ],
+      "score_ci": [
+        4.012291534316892,
+        4.622556248918265
+      ],
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.0",
+      "short_note": "1 provider timeout(s); cost excludes 1 call(s) with no cost record",
+      "solved_rate": 0.35185185185185186,
+      "status": "complete",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 1426457,
+      "unresolved_levels": [],
+      "valid": 54,
+      "warnings": [
+        "1 provider timeout(s)",
+        "cost excludes 1 call(s) with no cost record"
       ]
     },
     {
@@ -1507,7 +2112,7 @@
       "precision_levels": [],
       "precision_tasks": 5,
       "provider_errors": 0,
-      "rank": 9,
+      "rank": 12,
       "rankable": true,
       "reasoning_tokens": 579441,
       "reasons": [],
@@ -1684,6 +2289,419 @@
         "5 response(s) hit the output token cap",
         "EQB bounds only: unresolved levels [9, 10, 11]",
         "monotone plateau inferred at levels [1, 2, 3, 4, 5]"
+      ]
+    },
+    {
+      "accuracy": 0.9736842105263158,
+      "censored": "incomplete",
+      "completion": 0.6909090909090909,
+      "correct": 37,
+      "cost_basis": "unknown",
+      "cost_known": false,
+      "cost_per_100_valid": null,
+      "cost_usd": null,
+      "coverage": 0.6909090909090909,
+      "dataset_hash_ok": true,
+      "effort": "high",
+      "finished_at": null,
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [],
+      "input_tokens": 34112,
+      "level_task_counts": {
+        "1": 5,
+        "10": 5,
+        "11": 5,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 5,
+          "level": 1,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 3,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 2,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 4,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 3,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 5,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 4,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 5,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 8,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 6,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 7,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 12,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 1,
+          "level": 8,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 4,
+          "size": 15,
+          "smoothed": 1.0,
+          "valid": 1
+        },
+        {
+          "correct": 1,
+          "level": 9,
+          "missing": 1,
+          "p": 0.5,
+          "provider_error": 2,
+          "size": 19,
+          "smoothed": 0.5,
+          "valid": 2
+        },
+        {
+          "correct": 0,
+          "level": 10,
+          "missing": 5,
+          "provider_error": 0,
+          "size": 24,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 5,
+          "provider_error": 0,
+          "size": 30,
+          "valid": 0
+        }
+      ],
+      "levels_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "median_latency_ms": 333506,
+      "missing": 11,
+      "model": {
+        "key": "zai-glm-5-3",
+        "lab": "Z.ai",
+        "model": "glm-5.3",
+        "name": "GLM-5.3",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 55,
+      "note": "Full scoring grid L1-L11, 5 core tasks/level, high effort (vs max run), opencode-go route, no cost cap.",
+      "official": false,
+      "output_tokens": 2458600,
+      "p95_latency_ms": 1215675,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 6,
+      "rank": null,
+      "rankable": false,
+      "reasoning_tokens": 2449682,
+      "reasons": [
+        "run status is running",
+        "valid completion is 69%",
+        "at least one used level has fewer than 3 valid tasks",
+        "unresolved whole levels: [10, 11]"
+      ],
+      "run_dir": "runs/provisional/2026-10/high/zai-glm-5-3-high-effort",
+      "run_id": "20261120T073015Z-zai-glm-5-3-8924cf19",
+      "score": null,
+      "score_bounds": [
+        8.985893590249166,
+        9.721561973038387
+      ],
+      "score_ci": null,
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.0",
+      "short_note": "6 response(s) hit the output token cap; EQB bounds only: unresolved levels [10, 11]",
+      "solved_rate": 0.9736842105263158,
+      "status": "running",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 2492712,
+      "unresolved_levels": [
+        10,
+        11
+      ],
+      "valid": 38,
+      "warnings": [
+        "6 response(s) hit the output token cap",
+        "EQB bounds only: unresolved levels [10, 11]"
+      ]
+    },
+    {
+      "accuracy": 0.8780487804878049,
+      "censored": null,
+      "completion": 0.7454545454545455,
+      "correct": 36,
+      "cost_basis": "provider_reported_partial",
+      "cost_known": true,
+      "cost_per_100_valid": 39.990306243902445,
+      "cost_usd": 16.39602556,
+      "coverage": 0.7454545454545455,
+      "dataset_hash_ok": true,
+      "effort": "max",
+      "finished_at": "2026-11-19T07:10:36+00:00",
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [],
+      "input_tokens": 69751,
+      "level_task_counts": {
+        "1": 5,
+        "10": 5,
+        "11": 5,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 5,
+          "level": 1,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 3,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 2,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 4,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 3,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 5,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 4,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 5,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 8,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 6,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 7,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 12,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 1,
+          "level": 8,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 4,
+          "size": 15,
+          "smoothed": 1.0,
+          "valid": 1
+        },
+        {
+          "correct": 0,
+          "level": 9,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 3,
+          "size": 19,
+          "smoothed": 0.0,
+          "valid": 2
+        },
+        {
+          "correct": 0,
+          "level": 10,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 4,
+          "size": 24,
+          "smoothed": 0.0,
+          "valid": 1
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 3,
+          "size": 30,
+          "smoothed": 0.0,
+          "valid": 2
+        }
+      ],
+      "levels_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "median_latency_ms": 366040,
+      "missing": 0,
+      "model": {
+        "key": "zai-glm-5-3",
+        "lab": "Z.ai",
+        "model": "glm-5.3",
+        "name": "GLM-5.3",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 55,
+      "note": "Full scoring grid L1-L11, 5 core tasks/level, max effort, opencode-go route.",
+      "official": false,
+      "output_tokens": 3704123,
+      "p95_latency_ms": 1701021,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 14,
+      "rank": null,
+      "rankable": false,
+      "reasoning_tokens": 3700449,
+      "reasons": [
+        "run status is incomplete",
+        "valid completion is 75%",
+        "at least one used level has fewer than 3 valid tasks"
+      ],
+      "run_dir": "runs/provisional/2026-10/high/zai-glm-5-3-fullgrid",
+      "run_id": "20261119T022009Z-zai-glm-5-3-8924cf19",
+      "score": 8.477339661414687,
+      "score_bounds": [
+        8.477339661414687,
+        8.477339661414687
+      ],
+      "score_ci": [
+        8.477339661414687,
+        8.477339661414687
+      ],
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.0",
+      "short_note": "1 provider timeout(s); 13 response(s) hit the output token cap; CI is degenerate: every scoring-level task passed or failed, so the task bootstrap has no variance; cost excludes 14 call(s) with no cost record",
+      "solved_rate": 0.8780487804878049,
+      "status": "incomplete",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 3774770,
+      "unresolved_levels": [],
+      "valid": 41,
+      "warnings": [
+        "1 provider timeout(s)",
+        "13 response(s) hit the output token cap",
+        "CI is degenerate: every scoring-level task passed or failed, so the task bootstrap has no variance",
+        "cost excludes 14 call(s) with no cost record"
       ]
     },
     {
@@ -2000,6 +3018,205 @@
       ]
     },
     {
+      "accuracy": 1.0,
+      "censored": "incomplete",
+      "completion": 0.5272727272727272,
+      "correct": 29,
+      "cost_basis": "provider_reported",
+      "cost_known": true,
+      "cost_per_100_valid": 14.319634482758623,
+      "cost_usd": 4.152694,
+      "coverage": 0.5272727272727272,
+      "dataset_hash_ok": true,
+      "effort": "xhigh",
+      "finished_at": null,
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [],
+      "input_tokens": 13252,
+      "level_task_counts": {
+        "1": 5,
+        "10": 5,
+        "11": 5,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 5,
+          "level": 1,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 3,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 2,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 4,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 3,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 5,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 4,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 4,
+          "level": 5,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 1,
+          "size": 8,
+          "smoothed": 1.0,
+          "valid": 4
+        },
+        {
+          "correct": 5,
+          "level": 6,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 7,
+          "missing": 0,
+          "provider_error": 5,
+          "size": 12,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 8,
+          "missing": 3,
+          "provider_error": 2,
+          "size": 15,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 9,
+          "missing": 5,
+          "provider_error": 0,
+          "size": 19,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 10,
+          "missing": 5,
+          "provider_error": 0,
+          "size": 24,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 5,
+          "provider_error": 0,
+          "size": 30,
+          "valid": 0
+        }
+      ],
+      "levels_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "median_latency_ms": 159114,
+      "missing": 18,
+      "model": {
+        "key": "openai-gpt-6-1-sol-codex",
+        "lab": "OpenAI",
+        "model": "gpt-6.1-sol",
+        "name": "GPT-6.1 Sol (Codex)",
+        "provider": "openai-codex"
+      },
+      "n_tasks": 55,
+      "note": "Full scoring grid L1-L11, 5 core tasks/level, xhigh effort, openai-codex OAuth route; resumed after host suspend, timeout raised 2400->3600s.",
+      "official": false,
+      "output_tokens": 412619,
+      "p95_latency_ms": 1792037,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 8,
+      "rank": null,
+      "rankable": false,
+      "reasoning_tokens": 411391,
+      "reasons": [
+        "run status is running",
+        "valid completion is 53%",
+        "unresolved whole levels: [7, 8, 9, 10, 11]"
+      ],
+      "run_dir": "runs/provisional/2026-10/xhigh/openai-gpt-6-1-sol-codex-fullgrid",
+      "run_id": "20261113T063452Z-openai-gpt-6-1-sol-codex-8924cf19",
+      "score": null,
+      "score_bounds": [
+        6.605448391249309,
+        10.965784284662087
+      ],
+      "score_ci": null,
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.0",
+      "short_note": "EQB bounds only: unresolved levels [7, 8, 9, 10, 11]",
+      "solved_rate": 1.0,
+      "status": "running",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 425871,
+      "unresolved_levels": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "valid": 29,
+      "warnings": [
+        "EQB bounds only: unresolved levels [7, 8, 9, 10, 11]"
+      ]
+    },
+    {
       "accuracy": 0.7777777777777778,
       "censored": "incomplete",
       "completion": 0.6,
@@ -2118,28 +3335,57 @@
       ]
     },
     {
-      "accuracy": 1.0,
-      "censored": "incomplete",
-      "completion": 0.65,
-      "correct": 13,
-      "cost_basis": "unknown",
-      "cost_known": false,
-      "cost_per_100_valid": null,
-      "cost_usd": null,
-      "coverage": 0.65,
+      "accuracy": 0.7045454545454546,
+      "censored": null,
+      "completion": 0.8,
+      "correct": 31,
+      "cost_basis": "provider_reported",
+      "cost_known": true,
+      "cost_per_100_valid": 1.2247829872727272,
+      "cost_usd": 0.5389045144,
+      "coverage": 0.8,
       "dataset_hash_ok": true,
       "effort": "high",
-      "finished_at": "2026-10-30T11:22:48+00:00",
+      "finished_at": "2026-11-10T09:13:20+00:00",
       "horizon": 11,
       "horizon_coordinate": 10.965784284662087,
       "ignored_levels": [],
-      "inferred_levels": [
-        1,
-        2
-      ],
-      "input_tokens": 5889,
-      "level_task_counts": null,
+      "inferred_levels": [],
+      "input_tokens": 39011,
+      "level_task_counts": {
+        "1": 5,
+        "10": 5,
+        "11": 5,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
       "levels": [
+        {
+          "correct": 5,
+          "level": 1,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 3,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 2,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 4,
+          "smoothed": 1.0,
+          "valid": 5
+        },
         {
           "correct": 5,
           "level": 3,
@@ -2161,72 +3407,82 @@
           "valid": 5
         },
         {
-          "correct": 3,
+          "correct": 5,
           "level": 5,
           "missing": 0,
           "p": 1.0,
-          "provider_error": 2,
+          "provider_error": 0,
           "size": 8,
           "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 6,
+          "missing": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 1,
+          "level": 7,
+          "missing": 0,
+          "p": 0.5,
+          "provider_error": 3,
+          "size": 12,
+          "smoothed": 0.5,
+          "valid": 2
+        },
+        {
+          "correct": 0,
+          "level": 8,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 3,
+          "size": 15,
+          "smoothed": 0.0,
+          "valid": 2
+        },
+        {
+          "correct": 0,
+          "level": 9,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 2,
+          "size": 19,
+          "smoothed": 0.0,
           "valid": 3
         },
         {
           "correct": 0,
-          "level": 6,
-          "missing": 5,
-          "provider_error": 0,
-          "size": 10,
-          "valid": 0
+          "level": 10,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 1,
+          "size": 24,
+          "smoothed": 0.0,
+          "valid": 4
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 0,
+          "p": 0.0,
+          "provider_error": 2,
+          "size": 30,
+          "smoothed": 0.0,
+          "valid": 3
         }
       ],
       "levels_tested": [
+        1,
+        2,
         3,
         4,
         5,
-        6
-      ],
-      "median_latency_ms": 797768,
-      "missing": 5,
-      "model": {
-        "key": "xiaomi-mimo-v2-6-flash",
-        "lab": "Xiaomi",
-        "model": "mimo-v2.6-flash",
-        "name": "MiMo v2.6 Flash",
-        "provider": "opencode-go"
-      },
-      "n_tasks": 20,
-      "note": "Stopped by operator after L5: MiMo passed L3-L4 5/5 and L5 3/3 valid. L6 was not measured because L5 calls timed out.",
-      "official": false,
-      "output_tokens": 566648,
-      "p95_latency_ms": 1098906,
-      "precision_levels": [],
-      "precision_tasks": 5,
-      "provider_errors": 2,
-      "rank": null,
-      "rankable": false,
-      "reasoning_tokens": 550279,
-      "reasons": [
-        "run status is aborted",
-        "valid completion is 65%",
-        "unresolved whole levels: [6, 7, 8, 9, 10, 11]"
-      ],
-      "run_dir": "runs/provisional/2026-10/high/xiaomi-mimo-v2-6-flash",
-      "run_id": "20261030T085303Z-xiaomi-mimo-v2-6-flash-aa91b947",
-      "score": null,
-      "score_bounds": [
-        5.728004640167574,
-        10.965784284662087
-      ],
-      "score_ci": null,
-      "score_method": "isotonic-whole-level-log-area",
-      "scoring_version": "3.0",
-      "short_note": "2 provider timeout(s); EQB bounds only: unresolved levels [6, 7, 8, 9, 10, 11]; monotone plateau inferred at levels [1, 2]",
-      "solved_rate": 1.0,
-      "status": "aborted",
-      "tasks_per_level": 5,
-      "tier": "provisional",
-      "total_tokens": 572985,
-      "unresolved_levels": [
         6,
         7,
         8,
@@ -2234,11 +3490,53 @@
         10,
         11
       ],
-      "valid": 13,
+      "median_latency_ms": 876430,
+      "missing": 0,
+      "model": {
+        "key": "xiaomi-mimo-v2-6-flash",
+        "lab": "Xiaomi",
+        "model": "mimo-v2.6-flash",
+        "name": "MiMo v2.6 Flash",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 55,
+      "note": "High-effort provisional full grid: L1-L11; clean-up pass retrying remaining infra (empty assistant message) with 7200s timeout.",
+      "official": false,
+      "output_tokens": 1904925,
+      "p95_latency_ms": 5845677,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 11,
+      "rank": null,
+      "rankable": false,
+      "reasoning_tokens": 1860443,
+      "reasons": [
+        "valid completion is 80%",
+        "at least one used level has fewer than 3 valid tasks"
+      ],
+      "run_dir": "runs/provisional/2026-10/high/xiaomi-mimo-v2-6-flash",
+      "run_id": "20261110T090738Z-xiaomi-mimo-v2-6-flash-8924cf19",
+      "score": 7.044170266790177,
+      "score_bounds": [
+        7.044170266790177,
+        7.044170266790177
+      ],
+      "score_ci": [
+        6.605448391249309,
+        7.4828921423310435
+      ],
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.0",
+      "short_note": "11 provider timeout(s)",
+      "solved_rate": 0.7045454545454546,
+      "status": "complete",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 1966784,
+      "unresolved_levels": [],
+      "valid": 44,
       "warnings": [
-        "2 provider timeout(s)",
-        "EQB bounds only: unresolved levels [6, 7, 8, 9, 10, 11]",
-        "monotone plateau inferred at levels [1, 2]"
+        "11 provider timeout(s)"
       ]
     }
   ],
@@ -2261,5 +3559,5 @@
   "score_method": "isotonic-whole-level-log-area",
   "scoring_version": "3.0",
   "season_seed": 731992,
-  "unranked_count": 5
+  "unranked_count": 8
 }

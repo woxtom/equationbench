@@ -27,7 +27,7 @@ from .prompts import SYSTEM_PROMPT, prompt_fingerprint
 from .providers import make_provider
 from .providers.base import Provider
 from .scoring import ScoreSummary, score_predictions
-from .types import Completion, ModelSpec, Prediction, Task, sha256_text
+from .types import INFRA_STATUSES, Completion, ModelSpec, Prediction, Task, sha256_text
 from .verify import grade_response
 
 
@@ -200,10 +200,10 @@ def run_benchmark(config: RunConfig) -> RunResult:
     if config.force:
         predictions_path.write_text("", encoding="utf-8")
     else:
-        # Provider errors are infrastructure failures, not model answers. Drop
-        # them on resume so the affected tasks are retried instead of being
-        # permanently cached as wrong.
-        retained = [p for p in existing if p.parse_status != "provider_error"]
+        # Provider errors and timeouts are infrastructure failures, not model
+        # answers. Drop them on resume so the affected tasks are retried
+        # instead of being permanently cached as wrong.
+        retained = [p for p in existing if p.parse_status not in INFRA_STATUSES]
         if len(retained) != len(existing):
             with predictions_path.open("w", encoding="utf-8") as handle:
                 for prediction in retained:
