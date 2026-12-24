@@ -7,7 +7,7 @@ test:
 	uv run pytest
 
 lint:
-	uv run ruff check src tests
+	uv run ruff check src tests scripts
 
 ladder:
 	uv run eqb ladder --max-level 20

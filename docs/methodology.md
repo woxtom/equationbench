@@ -117,3 +117,42 @@ uv run eqb ladder --max-level 10 --measure
 
 A run receipt records the model, provider, route, reasoning level, dataset/task
 ids, task bank hash, environment, timestamps, usage, cost, and raw responses.
+
+## Scoring experiment
+
+Run `uv run python scripts/compare_scores.py` to compare a candidate with
+published EQB without making provider calls or changing the board.
+
+The v3.1 explanation gives equal weight to solving either task and solving
+both. Algebraically this returns the original fitted rate `p`. To put more
+weight on reliability, the candidate averages solving one task and solving
+both independent tasks, giving `q = (p + p²) / 2`. A fitted 20% earns 12%
+credit, 80% earns 72%, and 100% keeps full credit. To reward reach, it
+integrates over the number of variables. A jump from 12 to 24 variables
+has twice the width of a jump from 6 to 12. The equivalent size is then
+converted back to ladder units.
+
+$$
+s = 3 + \sum_{L=1}^{10}(n_{L+1}-n_L)(q_L+q_{L+1})/2,
+\qquad \mathrm{trial} = 1 + 3\log_2(s/3).
+$$
+
+With all tasks solved through L6 and none above L8, consider ten tasks
+at each remaining level.
+
+| L7 | L8 | EQB v3.1 | Trial |
+|---:|---:|---:|---:|
+| 10/10 | 0/10 | 7.48 | 7.51 |
+| 5/10 | 5/10 | 7.54 | 7.43 |
+
+The change expresses a preference for a reliable cutoff in this example.
+A higher success rate always helps. Uneven sample counts still matter
+because squaring a noisy rate can overestimate the probability of two
+successes. Both formulas assume comparable task difficulty within levels.
+
+On the 17 ranked rows in commit `81342ce`, no pair reversed order. Six
+runs had all 55 core tasks valid. Dropping one common task index per level
+and repeating for each of the five indices moved EQB by 0.114 points on
+average and the trial by 0.118. This small sensitivity check cannot establish
+which predicts fresh tasks better. Keep v3.1 as the single published score
+until an independent bank can test that question.
