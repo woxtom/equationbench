@@ -369,6 +369,8 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
     timeouts = sum(p.parse_status == "timeout" for p in tally.infra)
     if timeouts:
         warnings.append(f"{timeouts} provider timeout(s)")
+    if any("modeldeprecated" in (p.error or "").lower() for p in tally.infra):
+        warnings.append("provider retired this model during collection")
     capped = sum(p.output_capped for p in tally.valid)
     if capped:
         warnings.append(f"{capped} output limit hit(s) counted wrong")

@@ -188,3 +188,13 @@ def test_pi_empty_output_retains_cost_without_an_unbudgeted_retry(monkeypatch):
     assert completion.error_kind == "empty"
     assert completion.cost_usd == pytest.approx(0.55)
     assert len(calls) == 1
+
+
+def test_pi_retired_model_stops_the_run():
+    message = {
+        "role": "assistant",
+        "stopReason": "error",
+        "errorMessage": 'opencode-go API error (410): {"type":"ModelDeprecated"}',
+    }
+    event = {"type": "message_end", "message": message}
+    assert PiCliProvider._parse_stdout(json.dumps(event))["error_kind"] == "bad_model"

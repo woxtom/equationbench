@@ -212,6 +212,7 @@ notes = "DeepSeek V4.1 Flash 1214 snapshot routed through opencode-go; explorato
 
 [[models]]
 key = "subq-savant-1-4-free"
+enabled = false
 name = "SubQ Savant 1.4 Free"
 lab = "Subquadratic"
 provider = "opencode-go"
@@ -219,7 +220,18 @@ model = "subq-savant-1.4-free"
 thinking = "max"
 division = "open"
 color = "#2dd4bf"
-notes = "Free long-context reasoning model routed through opencode-go; exploratory provisional route."
+notes = "Retired by OpenCode Go during collection. Kept for historical receipts."
+
+[[models]]
+key = "subq-savant-1-5"
+name = "SubQ Savant 1.5"
+lab = "Subquadratic"
+provider = "opencode-go"
+model = "subq-savant-1.5"
+thinking = "high"
+division = "standard"
+color = "#2dd4bf"
+notes = "Go subscription route. Scored separately from the retired 1.4 Free run."
 
 [[models]]
 key = "kimi-k3-2-flash"

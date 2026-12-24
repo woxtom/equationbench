@@ -40,6 +40,8 @@ def _content_text(content: Any) -> str:
 
 def _classify_error(text: str) -> str:
     lowered = text.lower()
+    if "modeldeprecated" in lowered or "has been deprecated" in lowered:
+        return "bad_model"
     if (
         "gousagelimiterror" in lowered
         or "usage limit exceeded" in lowered
