@@ -1,0 +1,228 @@
+{
+  "aborted_reason": null,
+  "actual_thinking_levels": {
+    "xhigh": 8
+  },
+  "benchmark": "EquationBench",
+  "config": {
+    "concurrency": 2,
+    "max_cost": null,
+    "notes": "Pi openai-codex OAuth. Fresh effort comparison. Start at L4 with staged coverage through L11. Backfill L1-L3 if L4 is below 5/5. Monetary costs are token price estimates. Resumed after a disk failure. Calls without saved responses may be missing from usage.",
+    "retries": 0,
+    "system_prompt": "You are solving EquationBench, a closed-book benchmark of exactly verifiable\nmathematical problems. Tools, code execution, and external resources are not\navailable. Work exactly: do not round, approximate, or guess.\n\nYour response may contain reasoning. It must end with a single JSON object\ncontaining the final answer. Do not put anything after that JSON object. The\nanswer must be exact; the benchmark parses and compares it symbolically or as\nan exact integer/rational.",
+    "thinking_requested": "xhigh",
+    "timeout": 2400.0
+  },
+  "dataset": {
+    "dataset_sha256": "c6bd9391c016cb75ab6508fca77450f6a291ab429ac2ffc37e0a7dc51c438878",
+    "manifest": {
+      "base_size": 3,
+      "coefficient_bound": 30,
+      "counts": {
+        "by_level": {
+          "10": 1,
+          "11": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1
+        },
+        "total": 8
+      },
+      "dataset_sha256": "c6bd9391c016cb75ab6508fca77450f6a291ab429ac2ffc37e0a7dc51c438878",
+      "description": "Fixed paired ladder set: 1 core tasks per level, L4 to L11.",
+      "formula": "round(3 * 2 ** ((level - 1) / 3))",
+      "generator_version": "2.0.0+ladder1",
+      "ladder_version": "1",
+      "level_task_counts": {
+        "10": 1,
+        "11": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "levels": [
+        {
+          "approx_prompt_chars": 926,
+          "approx_prompt_tokens": 232,
+          "level": 4,
+          "precision_tasks": 5,
+          "size": 6,
+          "tasks_per_level": 5,
+          "zone": "core"
+        },
+        {
+          "approx_prompt_chars": 1204,
+          "approx_prompt_tokens": 301,
+          "level": 5,
+          "precision_tasks": 5,
+          "size": 8,
+          "tasks_per_level": 5,
+          "zone": "core"
+        },
+        {
+          "approx_prompt_chars": 1550,
+          "approx_prompt_tokens": 388,
+          "level": 6,
+          "precision_tasks": 5,
+          "size": 10,
+          "tasks_per_level": 5,
+          "zone": "core"
+        },
+        {
+          "approx_prompt_chars": 1964,
+          "approx_prompt_tokens": 491,
+          "level": 7,
+          "precision_tasks": 5,
+          "size": 12,
+          "tasks_per_level": 5,
+          "zone": "core"
+        },
+        {
+          "approx_prompt_chars": 2712,
+          "approx_prompt_tokens": 678,
+          "level": 8,
+          "precision_tasks": 5,
+          "size": 15,
+          "tasks_per_level": 5,
+          "zone": "core"
+        },
+        {
+          "approx_prompt_chars": 3948,
+          "approx_prompt_tokens": 987,
+          "level": 9,
+          "precision_tasks": 5,
+          "size": 19,
+          "tasks_per_level": 5,
+          "zone": "core"
+        },
+        {
+          "approx_prompt_chars": 5876,
+          "approx_prompt_tokens": 1469,
+          "level": 10,
+          "precision_tasks": 5,
+          "size": 24,
+          "tasks_per_level": 5,
+          "zone": "core"
+        },
+        {
+          "approx_prompt_chars": 8750,
+          "approx_prompt_tokens": 2188,
+          "level": 11,
+          "precision_tasks": 5,
+          "size": 30,
+          "tasks_per_level": 5,
+          "zone": "core"
+        }
+      ],
+      "levels_included": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "max_public_level": 11,
+      "name": "ladder-L4-L11",
+      "official_cap_level": 17,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "prompt_version": "1.0",
+      "season_seed": 731992,
+      "solution_bound": 9,
+      "task_hashes": {
+        "0420ea9c2ffe3113": "2eeb3df26addb86208b2b3a60cc27e00e8982b97f410c4fee9ef7d970ea02eeb",
+        "143eef2fda2a95ac": "b05c4f1a73715a61535b3ca49ff40dd83c5239ab13e9a0575db0ffd7d6c4985b",
+        "39419e7d696f5801": "c4083ea9be2aaca8b011252626b342b2334176458ec583ab5093bfba5eb1e56b",
+        "4d9f8aff87e282da": "6f3cf3e1e6335ea33a47dd062fc93c450300406c542e9fc6652c83e963f9aeca",
+        "70dce59126112537": "dfa2808150550b5bedf1f3004c6287aa1633628c90a5b0ab1b77debfa37ee455",
+        "b8999b6f928ac90f": "adafe63a471d8a2843dde1d7b78f4ecaffe19a28823c5f08d9ea298fa5e3f56e",
+        "c18e2954377b5798": "9f4694512fb30e39aa407e12aee361bde7fa6d5a52e52b7c6afb918795809fcc",
+        "f6ef5a90f7c156e4": "a1930f0eb27a789fbd0ab69244f00808f16c6bc9dce9f14badcdce02b9c075eb"
+      },
+      "tasks_per_level": 1
+    },
+    "name": "ladder-L4-L11",
+    "path": "ladder",
+    "selected_tasks": [
+      "f6ef5a90f7c156e4",
+      "4d9f8aff87e282da",
+      "143eef2fda2a95ac",
+      "0420ea9c2ffe3113",
+      "c18e2954377b5798",
+      "b8999b6f928ac90f",
+      "70dce59126112537",
+      "39419e7d696f5801"
+    ]
+  },
+  "dataset_version": "v2",
+  "environment": {
+    "argv": [
+      ".venv/bin/eqb",
+      "run-ladder",
+      "--model",
+      "openai-gpt-6-1-sol-codex",
+      "--thinking",
+      "xhigh",
+      "--out",
+      "runs/provisional/2026-10/codex-2026-12/openai-gpt-6-1-sol-codex",
+      "--levels",
+      "4-11",
+      "--tasks-per-level",
+      "1",
+      "--concurrency",
+      "2",
+      "--timeout",
+      "2400",
+      "--retries",
+      "0",
+      "--bootstrap",
+      "2000",
+      "--notes",
+      "Pi openai-codex OAuth. Fresh effort comparison. Start at L4 with staged coverage through L11. Backfill L1-L3 if L4 is below 5/5. Monetary costs are token price estimates. Resumed after a disk failure. Calls without saved responses may be missing from usage.",
+      "--extend"
+    ],
+    "git_commit": "83643d1f1b0da617ad465410b0d1fe92efafc577",
+    "host": "wot",
+    "platform": "Linux-7.3.10-arch1-1-x86_64-with-glibc2.44",
+    "python": "3.12.13"
+  },
+  "finished_at": "2026-12-24T14:26:40+00:00",
+  "generator_version": "2.0.0",
+  "model": {
+    "api_key_env": null,
+    "base_url": null,
+    "color": "#0ea5e9",
+    "division": "standard",
+    "enabled": true,
+    "extra": {},
+    "key": "openai-gpt-6-1-sol-codex",
+    "lab": "OpenAI",
+    "max_output_tokens": null,
+    "model": "gpt-6.1-sol",
+    "name": "GPT-6.1 Sol (Codex)",
+    "notes": "Direct OpenAI Codex OAuth route; the plain openai provider returns 403 subscription_sharing_user_not_eligible in this environment.",
+    "price_input": null,
+    "price_output": null,
+    "provider": "openai-codex",
+    "provider_kind": "pi",
+    "thinking": "xhigh"
+  },
+  "n_existing_at_start": 5,
+  "n_predictions": 8,
+  "n_selected": 8,
+  "prompt_fingerprint": "a00a9e3f7543ce3ea1fe1922a4335de63444f7d53aee946756c57db13914f8bd",
+  "prompt_version": "1.0",
+  "run_id": "20261224T135256Z-openai-gpt-6-1-sol-codex-3161f5de",
+  "started_at": "2026-12-24T08:21:32+00:00",
+  "status": "complete",
+  "system_prompt_sha256": "cc2c4ac01001bcc14d3e5167c7a5f46fdc4f3a00ac5db0708968b48952d807bb"
+}

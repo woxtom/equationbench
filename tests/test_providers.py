@@ -215,3 +215,8 @@ def test_workspace_redaction_preserves_quota_evidence():
     stripped = redact_workspace(error)
     assert "5-hour" in stripped
     assert "wrk_" not in stripped and "123ABC" not in stripped
+
+
+def test_pi_codex_quota_exhaustion_stops_remaining_requests():
+    event = {"type": "error", "error": "Codex error: The usage limit has been reached"}
+    assert PiCliProvider._parse_stdout(json.dumps(event))["error_kind"] == "billing"

@@ -12,9 +12,10 @@ import sys
 import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
+from itertools import islice
 from pathlib import Path
 from typing import Callable
 
@@ -399,25 +400,31 @@ def _run_benchmark(config: RunConfig) -> RunResult:
         return _prediction_from_completion(task, model.key, last, attempts, started)
 
     prediction_by_id = previous.copy()
-    with ThreadPoolExecutor(max_workers=max(1, config.concurrency)) as executor:
-        futures = [executor.submit(worker, task) for task in pending]
-        for future in as_completed(futures):
-            prediction = future.result()
-            prediction_by_id[prediction.task_id] = prediction
-            if previous:
-                # On resume, replace failed attempts atomically. An interruption
-                # must not lose the earlier cost or leave duplicate task IDs.
-                tmp = predictions_path.with_suffix(".jsonl.tmp")
+    # Never queue the whole bank. A write failure must stop new provider
+    # calls, and a short write must leave the previous checkpoint intact.
+    workers = max(1, config.concurrency)
+    remaining = iter(pending)
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = {executor.submit(worker, task) for task in islice(remaining, workers)}
+        while futures:
+            finished, futures = wait(futures, return_when=FIRST_COMPLETED)
+            batch = [future.result() for future in finished]
+            prediction_by_id.update((p.task_id, p) for p in batch)
+            tmp = predictions_path.with_suffix(".jsonl.tmp")
+            try:
                 with tmp.open("w", encoding="utf-8") as handle:
                     for item in prediction_by_id.values():
                         handle.write(json.dumps(item.to_dict(), ensure_ascii=False) + "\n")
                 tmp.replace(predictions_path)
-            else:
-                with predictions_path.open("a", encoding="utf-8") as handle:
-                    handle.write(json.dumps(prediction.to_dict(), ensure_ascii=False) + "\n")
-            done_count += 1
-            if config.on_progress:
-                config.on_progress(done_count, total, prediction)
+            except OSError:
+                with budget_lock:
+                    stop("unable to save predictions")
+                raise
+            for prediction in batch:
+                done_count += 1
+                if config.on_progress:
+                    config.on_progress(done_count, total, prediction)
+            futures.update(executor.submit(worker, task) for task in islice(remaining, len(batch)))
 
     selected_predictions = [prediction_by_id[task.task_id] for task in tasks]
     summary = score_predictions(selected_predictions, tasks)

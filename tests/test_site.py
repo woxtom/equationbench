@@ -49,6 +49,8 @@ process.stdin.on("end", async () => {
       (id === "chart-cost" ? r.cost_known && !r.cost_partial && r.cost_usd >= 0 : r.total_tokens > 0)).length;
     assert.equal((chart.match(/<circle/g) || []).length, expected);
   }
+  assert.equal(context.shortName("GPT-6.2 Sol (Codex)"), "6.2 Sol Codex");
+  assert.notEqual(context.shortName("GPT-6.1 Sol (Codex)"), context.shortName("GPT-6.2 Sol (Codex)"));
   assert.ok(board.includes("Same 40 tasks"));
   assert.ok(board.includes(payload.rows[0].run_dir));
   assert.ok(board.includes("<th>Note</th>") && board.includes("<th>Effort</th>"));

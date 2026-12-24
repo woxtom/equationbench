@@ -338,3 +338,34 @@ def test_unsubmitted_tasks_are_missing_not_provider_errors(tmp_path):
     assert row["missing"] == 1 and row["provider_errors"] == 0
     assert "never submitted" in row["short_note"]
     assert not row["rankable"]
+
+
+def test_perfect_one_task_pilot_is_explicitly_unranked(tmp_path):
+    import json
+
+    from equationbench.ladder_run import build_ladder_bundle
+    from equationbench.runner import RunConfig, run_benchmark
+    from equationbench.types import Completion, ModelSpec
+
+    bank = build_ladder_bundle(range(4, 12), tasks_per_level=1)
+    answers = {t.prompt: t.answer for t in bank.tasks}
+
+    class ExactSolver:
+        def complete(self, system, prompt, timeout):
+            return Completion(text=json.dumps({"answer": json.loads(answers[prompt])}))
+
+    folder = tmp_path / "runs/provisional/pilot"
+    run_benchmark(
+        RunConfig(
+            model=ModelSpec("m", "Model", "Lab", "mock", "m"),
+            dataset=bank,
+            provider=ExactSolver(),
+            out_dir=folder,
+        )
+    )
+    row = builder.load_run(folder, 10, root=tmp_path)
+    assert row["correct"] == 8
+    assert row["score"] == row["horizon_coordinate"]
+    assert not row["rankable"]
+    assert "1 core task per level" in row["short_note"]
+    assert row["inferred_levels"] == [1, 2, 3]

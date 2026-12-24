@@ -51,6 +51,8 @@ def _classify_error(text: str) -> str:
     if (
         "gousagelimiterror" in lowered
         or "usage limit exceeded" in lowered
+        or "usage limit reached" in lowered
+        or "usage limit has been reached" in lowered
         or "insufficient_balance" in lowered
         or "402 payment required" in lowered
     ):

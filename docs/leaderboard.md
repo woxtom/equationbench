@@ -1,6 +1,6 @@
 # EquationBench Linear Leaderboard
 
-Generated: `2026-12-24T05:10:05+00:00`
+Generated: `2026-12-24T15:25:02+00:00`
 
 Season seed `731992` · ladder v1 · scoring v3.1. One table, all runs.
 
@@ -32,7 +32,10 @@ Web view: <https://woxtom.github.io/equationbench/>
 | — | [GLM-5.3](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/high/zai-glm-5-3-high-effort) | high | Unranked | 7.93–8.26 [bounds] | 37/55 | 80% | 2.49M | ≈$10.87 | 6 replies hit the output limit and counted as wrong; EQB bounds only: unresolved levels [10, 11] |
 | — | [GPT-5.6 Luna](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/openai-gpt-5-6-luna) | max | Unranked | 7.68† | 36/55 | 78% | 2.15M | $2.55 | 7 replies hit the output limit and counted as wrong; monotone plateau inferred at levels [10, 11] |
 | — | [GPT-6 Luna](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/high/openai-gpt-6-luna) | high | Unranked | 3.49–3.84 [bounds] | 6/20 | 100% | 86k | $0.04 | EQB bounds only: unresolved levels [1, 2]; monotone plateau inferred at levels [7, 8, 9, 10, 11] |
-| — | [GPT-6.1 Sol (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/xhigh/openai-gpt-6-1-sol-codex-fullgrid) | xhigh | Unranked | 6.61–10.97 [bounds] | 29/55 | 53% | 426k | ≈$4.15 | OAuth credential invalidated during collection; EQB bounds only: unresolved levels [7, 8, 9, 10, 11] |
+| — | [GPT-6 Luna (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/codex-2026-12/openai-gpt-6-luna-codex) | max | Unranked | 5.07–5.60 [bounds] | 9/40 | 75% | 753k | ≈$0.36* | 2 provider timeouts; Codex quota blocked 8 requests; EQB bounds only: unresolved levels [1, 2, 3]; 2 results lack cost data |
+| — | [GPT-6.1 Sol (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/codex-2026-12/openai-gpt-6-1-sol-codex) | xhigh | Unranked | 10.97† | 8/8 | 100% | 197k | ≈$1.86 | Pilot with 1 core task per level. Ranking requires 5; monotone plateau inferred at levels [1, 2, 3]; nonzero success at the shared horizon; consider extending it |
+| — | [GPT-6.2 Sol (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/codex-2026-12/openai-gpt-6-2-sol-codex) | high | Unranked | 10.97† | 8/8 | 100% | 176k | ≈$1.65 | Pilot with 1 core task per level. Ranking requires 5; monotone plateau inferred at levels [1, 2, 3]; nonzero success at the shared horizon; consider extending it |
+| — | [GPT-6.3 Astra (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/codex-2026-12/openai-gpt-6-3-astra-codex) | high | Unranked | 10.97† | 8/8 | 100% | 149k | ≈$5.50 | Pilot with 1 core task per level. Ranking requires 5; monotone plateau inferred at levels [1, 2, 3]; nonzero success at the shared horizon; consider extending it |
 | — | [Gemini 4 Argon](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/gemini/google-gemini-4-argon-high) | high | Unranked | 8.99–9.72 [bounds] | 7/15 | 60% | 533k | $5.16 | run stopped, 3 tasks never submitted; Go quota blocked 3 requests; 2 replies hit the output limit and counted as wrong; EQB bounds only: unresolved levels [10, 11]; monotone plateau inferred at levels [1, 2, 3, 4, 5, 6, 7] |
 | — | [Kimi K3.2 Flash](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/low/kimi-k3-2-flash) | low | Unranked | 3.02–5.82 [bounds] | 4/40 | 30% | 635k | ≈$0.75 | cost limit, 28 tasks never submitted; EQB bounds only: unresolved levels [1, 2, 3, 7, 8, 9, 10, 11] |
 | — | [Kimi K3.2 Flash](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/high/kimi-k3-2-flash) | max | Unranked | 9.49–10.48 [bounds] | 38/55 | 71% | 2.45M | ≈$2.96* | run stopped, 1 task never submitted; 10 provider timeouts; Go quota blocked 4 requests; 1 empty reply; EQB bounds only: unresolved levels [10]; 10 results lack cost data |
@@ -50,6 +53,13 @@ Web view: <https://woxtom.github.io/equationbench/>
 - `Solved` counts exact answers over all scheduled tasks. `Cover` counts valid responses over the same tasks. Provider errors and timeouts reduce coverage. Half levels contribute only to run totals.
 - `≈` means at least one cost was estimated. `*` marks missing cost records. Older records may have no source flag. Totals describe recorded usage and can omit earlier retries. Subscription charges may differ. The website excludes partial and unknown costs from the cost chart.
 - Compare routes, effort and measured levels before interpreting costs or scores. Precision tasks refine success rates. They do not change the integration weights.
+
+## Codex collection on 24 December 2026
+
+- GPT-6.1 Sol xhigh, GPT-6.2 Sol high and GPT-6.3 Astra high each solved the same eight tasks, one at every level from L4 through L11. These pilots have too few trials for a rank. The new GPT-6.1 Sol receipt is independent of the [interrupted November run](https://github.com/woxtom/equationbench/tree/main/runs/provisional/2026-10/xhigh/openai-gpt-6-1-sol-codex-fullgrid).
+- Only Astra returned the correct vector on the [single L12 follow-up](https://github.com/woxtom/equationbench/tree/main/runs/pilot/2026-10/codex-2026-12-l12). This test is outside the published grid.
+- GPT-6 Luna max solved two of the same eight initial tasks. Its larger run encountered timeouts and the subscription usage limit. The L1–L3 backfill remains outstanding.
+- A storage failure interrupted the first pass. Saved answers were verified and reused. Pi token-price estimates exclude calls whose responses could not be saved.
 
 ## OpenCode Go collection on 23–24 December 2026
 

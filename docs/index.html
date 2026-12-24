@@ -108,7 +108,7 @@
 
   <h2>How to read it</h2>
   <ul>
-    <li><b>EQB</b> is effective solved levels: 1 plus the area under the isotonic exact-solve curve. Higher is better. The shared scoring grid is whole levels L1–L11, interpolated in log system size. Half levels are diagnostics only.</li>
+    <li><b>EQB</b> is effective solved levels: 1 plus the area under the isotonic exact-solve curve. Higher is better. The shared scoring grid is whole levels L1–L11, interpolated in log system size. Half levels and the <a href="https://github.com/woxtom/equationbench/tree/main/runs/pilot/2026-10/codex-2026-12-l12">38-variable L12 test</a> are diagnostics only.</li>
     <li>A full level of difficulty solved with 60% probability contributes 0.6 points. The score is not a frontier size or a percentage. Costs and tokens do not affect rank.</li>
     <li>Missing grid points receive monotone bounds, not invented outcomes. Fitted 100%/0% plateaus can identify untested easy/hard levels; notes disclose these inferences. Bootstrap intervals are conditional on this model and can understate uncertainty at all-pass/all-fail levels.</li>
     <li><b>Solved</b> counts exact answers over all tasks. <b>Cover</b> counts valid answers over all tasks. Output limits count as wrong, even on empty replies. Timeouts and provider faults lower coverage.</li>
@@ -163,6 +163,7 @@ function costCell(r) {
 
 function shortName(name) {
   const n = String(name || "");
+  if (n.endsWith(" (Codex)")) return n.replace(/^GPT-/, "").replace(" (Codex)", " Codex");
   if (/^DeepSeek/i.test(n)) return /1214/.test(n) ? "DeepSeek 1214" : "DeepSeek";
   if (/^GLM/i.test(n)) return /Flash/.test(n) ? "GLM Flash" : "GLM";
   return n.replace(/^GPT-[\d.]+\s*/, "");
@@ -300,7 +301,7 @@ const CHARTS = [
     ],
     value: (r) => r.cost_usd,
     tip: (p) =>
-      `${shortName(p.model?.name)} (${effortTag(p.effort)}): EQB ${p.score.toFixed(2)}, ` +
+      `${p.model?.name} (${effortTag(p.effort)}) · EQB ${p.score.toFixed(2)}, ` +
       `cost ${costCell(p)}`,
   },
   {
@@ -319,7 +320,7 @@ const CHARTS = [
     ],
     value: (r) => r.total_tokens,
     tip: (p) =>
-      `${shortName(p.model?.name)} (${effortTag(p.effort)}): EQB ${p.score.toFixed(2)}, ` +
+      `${p.model?.name} (${effortTag(p.effort)}) · EQB ${p.score.toFixed(2)}, ` +
       `${compactTokens(p.total_tokens)} tokens ` +
       `(in ${compactTokens(p.input_tokens)}, out ${compactTokens(p.output_tokens)}, ` +
       `reasoning ${compactTokens(p.reasoning_tokens)})`,

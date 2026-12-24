@@ -334,6 +334,12 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
     by_id = checked_predictions(run_dir, tasks, run["model"]["key"])
 
     warnings: list[str] = []
+    if tasks_per_level < MIN_TASKS_PER_LEVEL:
+        noun = "task" if tasks_per_level == 1 else "tasks"
+        warnings.append(
+            f"Pilot with {tasks_per_level} core {noun} per level. "
+            f"Ranking requires {MIN_TASKS_PER_LEVEL}"
+        )
     recorded_hash = str(run.get("dataset", {}).get("dataset_sha256") or "")
     dataset_hash_ok = bool(recorded_hash and recorded_hash == manifest["dataset_sha256"])
     if not dataset_hash_ok:
@@ -381,6 +387,14 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
     quota = sum("go usage limit" in (p.error or "").lower() for p in tally.infra)
     if quota:
         warnings.append(f"Go quota blocked {quota} {'request' if quota == 1 else 'requests'}")
+    codex_quota = sum(
+        "codex error" in (p.error or "").lower() and "usage limit" in (p.error or "").lower()
+        for p in tally.infra
+    )
+    if codex_quota:
+        warnings.append(
+            f"Codex quota blocked {codex_quota} {'request' if codex_quota == 1 else 'requests'}"
+        )
     empty = sum("empty assistant message" in (p.error or "").lower() for p in tally.infra)
     if empty:
         warnings.append(f"{empty} empty {'reply' if empty == 1 else 'replies'}")
@@ -389,7 +403,12 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
         warnings.append(
             f"{capped} {'reply' if capped == 1 else 'replies'} hit the output limit and counted as wrong"
         )
-    if score is not None and score.ci is not None and abs(score.ci[1] - score.ci[0]) < 1e-9:
+    if (
+        tasks_per_level >= MIN_TASKS_PER_LEVEL
+        and score is not None
+        and score.ci is not None
+        and abs(score.ci[1] - score.ci[0]) < 1e-9
+    ):
         warnings.append(
             "CI is degenerate: every scoring-level task passed or failed, "
             "so the task bootstrap has no variance"

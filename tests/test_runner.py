@@ -467,3 +467,34 @@ def test_last_bill_does_not_invalidate_a_fully_answered_bank(tmp_path):
     assert result.summary.correct == 1
     assert result.aborted_reason is None
     assert "cost limit" in result.metadata["cost_warning"]
+
+
+def test_full_disk_stops_new_calls_and_preserves_last_checkpoint(tmp_path, monkeypatch):
+    import errno
+    from pathlib import Path
+
+    from equationbench.runner import load_predictions
+
+    bank = build_ladder_bundle([1], tasks_per_level=5)
+    provider = _ScriptedProvider(_spec(), [_success(task) for task in bank.tasks])
+    config = RunConfig(
+        model=_spec(), dataset=bank, out_dir=tmp_path, provider=provider, concurrency=1
+    )
+    path = tmp_path / "predictions.jsonl"
+    original = Path.replace
+
+    def out_of_space(self, target):
+        if target == path and path.exists():
+            raise OSError(errno.ENOSPC, "No space left on device")
+        return original(self, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", out_of_space)
+        with pytest.raises(OSError, match="No space left"):
+            run_benchmark(config)
+    assert provider.calls == 2
+    assert [p.task_id for p in load_predictions(path, strict=True)] == [bank.tasks[0].task_id]
+    config.provider = _ScriptedProvider(_spec(), [_success(task) for task in bank.tasks[1:]])
+    resumed = run_benchmark(config)
+    assert config.provider.calls == 4
+    assert resumed.summary.correct == 5 and resumed.status == "complete"
