@@ -198,3 +198,20 @@ def test_pi_retired_model_stops_the_run():
     }
     event = {"type": "message_end", "message": message}
     assert PiCliProvider._parse_stdout(json.dumps(event))["error_kind"] == "bad_model"
+
+
+def test_pi_invalidated_oauth_stops_without_retrying_every_question():
+    event = {
+        "type": "error",
+        "error": "Encountered invalidated oauth token for user, failing request",
+    }
+    assert PiCliProvider._parse_stdout(json.dumps(event))["error_kind"] == "auth"
+
+
+def test_workspace_redaction_preserves_quota_evidence():
+    from equationbench.providers.pi_cli import redact_workspace
+
+    error = "OpenCode Go usage limit reached (5-hour). https://opencode.ai/console/wrk_123ABC123ABC123ABC/go"
+    stripped = redact_workspace(error)
+    assert "5-hour" in stripped
+    assert "wrk_" not in stripped and "123ABC" not in stripped

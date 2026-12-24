@@ -148,6 +148,8 @@ def checked_predictions(
     by_id = {}
     for prediction in load_predictions(run_dir / "predictions.jsonl", strict=True):
         task = bank.get(prediction.task_id)
+        if prediction.attempts < 0 or (not prediction.is_infra and not prediction.attempts):
+            raise ValueError(f"{run_dir}: invalid attempt count for {prediction.task_id}")
         if not task or task.task_id in by_id or prediction.model_key != model_key:
             raise ValueError(f"{run_dir}: duplicate or mismatched prediction {prediction.task_id}")
         if prediction.is_infra or prediction.output_capped:

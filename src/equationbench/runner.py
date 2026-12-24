@@ -426,6 +426,14 @@ def _run_benchmark(config: RunConfig) -> RunResult:
         for p in selected_predictions
         if p.model_info.get("thinkingLevel")
     )
+    # A soft limit reached by the last calls may leave a fully answered bank.
+    # Preserve the cost event, without treating a completed batch as aborted.
+    if (
+        abort_reason
+        and abort_reason[0].startswith("cost limit reached")
+        and all(not p.is_infra for p in selected_predictions)
+    ):
+        run_meta["cost_warning"] = abort_reason.pop()
     status = "complete"
     if summary.status_counts.get("provider_error", 0) > 0:
         # Provider errors are infrastructure failures, not model answers. A run

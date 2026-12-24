@@ -304,3 +304,37 @@ def test_cap_migration_does_not_complete_aborted_or_partial_runs():
     assert scored_status("incomplete", [capped], 2) == "incomplete"
     assert scored_status("incomplete", [capped, error], 2) == "incomplete"
     assert error.is_infra
+
+
+def test_unsubmitted_tasks_are_missing_not_provider_errors(tmp_path):
+    import json
+
+    root = _tiny_repo(tmp_path)
+    path = next(root.rglob("predictions.jsonl"))
+    rows = path.read_text().splitlines()
+    rows[0] = json.dumps(
+        {
+            **json.loads(rows[0]),
+            "raw_response": "",
+            "parse_status": "provider_error",
+            "attempts": 0,
+            "correct": False,
+            "cost_usd": None,
+            "usage": {},
+        }
+    )
+    path.write_text("\n".join(rows) + "\n")
+    run = path.parent / "run.json"
+    run.write_text(
+        json.dumps(
+            {
+                **json.loads(run.read_text()),
+                "status": "aborted",
+                "aborted_reason": "cost limit reached: $1.10 >= $1.00",
+            }
+        )
+    )
+    row = builder.load_run(path.parent, bootstrap=0, root=root)
+    assert row["missing"] == 1 and row["provider_errors"] == 0
+    assert "never submitted" in row["short_note"]
+    assert not row["rankable"]

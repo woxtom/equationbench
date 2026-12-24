@@ -157,7 +157,7 @@ def _tally(tasks: Sequence[Task], by_id: dict[str, Prediction]) -> _Tally:
     for task in tasks:
         stats = tally.by_level[task.level]
         prediction = by_id.get(task.task_id)
-        if prediction is None:
+        if prediction is None or prediction.attempts == 0:
             stats["missing"] += 1
         elif prediction.is_infra:
             stats["provider_error"] += 1
@@ -183,7 +183,7 @@ def _cost_fields(predictions: Sequence[Prediction], warnings: list[str]) -> dict
         sources.add(cost.get("totalFromProvider") if isinstance(cost, dict) else None)
     missing = len(predictions) - len(costs)
     if missing and costs:
-        warnings.append(f"cost excludes {missing} result(s) with no cost record")
+        warnings.append(f"{missing} {'result lacks' if missing == 1 else 'results lack'} cost data")
     basis = "unknown"
     if costs:
         basis = "provider_reported" if sources == {True} else "recorded"
@@ -366,14 +366,29 @@ def load_run(run_dir: Path, bootstrap: int, *, root: Path) -> dict[str, Any] | N
     correct = sum(1 for prediction in tally.valid if prediction.correct)
     level_rows = _level_rows(levels, tasks, tally.by_level, score)
 
+    skipped = sum(p.attempts == 0 for p in by_id.values())
+    if skipped:
+        reason = str(run.get("aborted_reason") or "")
+        why = "cost limit" if reason.startswith("cost limit") else "run stopped"
+        warnings.append(f"{why}, {skipped} {'task' if skipped == 1 else 'tasks'} never submitted")
     timeouts = sum(p.parse_status == "timeout" for p in tally.infra)
     if timeouts:
-        warnings.append(f"{timeouts} provider timeout(s)")
+        warnings.append(f"{timeouts} provider {'timeout' if timeouts == 1 else 'timeouts'}")
     if any("modeldeprecated" in (p.error or "").lower() for p in tally.infra):
         warnings.append("provider retired this model during collection")
+    if any("invalidated oauth token" in (p.error or "").lower() for p in tally.infra):
+        warnings.append("OAuth credential invalidated during collection")
+    quota = sum("go usage limit" in (p.error or "").lower() for p in tally.infra)
+    if quota:
+        warnings.append(f"Go quota blocked {quota} {'request' if quota == 1 else 'requests'}")
+    empty = sum("empty assistant message" in (p.error or "").lower() for p in tally.infra)
+    if empty:
+        warnings.append(f"{empty} empty {'reply' if empty == 1 else 'replies'}")
     capped = sum(p.output_capped for p in tally.valid)
     if capped:
-        warnings.append(f"{capped} output limit hit(s) counted wrong")
+        warnings.append(
+            f"{capped} {'reply' if capped == 1 else 'replies'} hit the output limit and counted as wrong"
+        )
     if score is not None and score.ci is not None and abs(score.ci[1] - score.ci[0]) < 1e-9:
         warnings.append(
             "CI is degenerate: every scoring-level task passed or failed, "

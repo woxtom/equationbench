@@ -1,6 +1,6 @@
 {
   "bootstrap_replicates": 2000,
-  "generated_at": "2026-12-24T02:20:29+00:00",
+  "generated_at": "2026-12-24T05:10:05+00:00",
   "generator": "eqb build-leaderboard",
   "generator_version": "2.0.0",
   "grid": [
@@ -53,7 +53,7 @@
   "horizon_coordinate": 10.965784284662087,
   "ladder_version": "1",
   "prompt_version": "1.0",
-  "ranked_count": 17,
+  "ranked_count": 18,
   "rows": [
     {
       "accuracy": 0.72,
@@ -381,7 +381,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "4 provider timeout(s); monotone plateau inferred at levels [1, 2, 3, 4]; cost excludes 4 result(s) with no cost record",
+      "short_note": "4 provider timeouts; monotone plateau inferred at levels [1, 2, 3, 4]; 4 results lack cost data",
       "solved_rate": 0.8055555555555556,
       "stability": 10.050447619660305,
       "status": "complete",
@@ -391,9 +391,9 @@
       "unresolved_levels": [],
       "valid": 36,
       "warnings": [
-        "4 provider timeout(s)",
+        "4 provider timeouts",
         "monotone plateau inferred at levels [1, 2, 3, 4]",
-        "cost excludes 4 result(s) with no cost record"
+        "4 results lack cost data"
       ]
     },
     {
@@ -1059,7 +1059,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "4 output limit hit(s) counted wrong",
+      "short_note": "4 replies hit the output limit and counted as wrong",
       "solved_rate": 0.8363636363636363,
       "stability": 9.53398530401354,
       "status": "complete",
@@ -1069,7 +1069,7 @@
       "unresolved_levels": [],
       "valid": 55,
       "warnings": [
-        "4 output limit hit(s) counted wrong"
+        "4 replies hit the output limit and counted as wrong"
       ]
     },
     {
@@ -1717,6 +1717,191 @@
       ]
     },
     {
+      "accuracy": 0.675,
+      "censored": null,
+      "completion": 1.0,
+      "correct": 27,
+      "cost_basis": "estimated",
+      "cost_known": true,
+      "cost_partial": false,
+      "cost_per_100_valid": 4.0922709500000005,
+      "cost_usd": 1.63690838,
+      "coverage": 1.0,
+      "dataset_hash_ok": true,
+      "effort": "high",
+      "finished_at": "2026-12-24T04:37:14+00:00",
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [
+        1,
+        2,
+        3
+      ],
+      "input_tokens": 64303,
+      "level_task_counts": {
+        "10": 5,
+        "11": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 5,
+          "level": 4,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 5,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 8,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 6,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 7,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 12,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 8,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 15,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 1,
+          "level": 9,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 0.2,
+          "provider_error": 0,
+          "size": 19,
+          "smoothed": 0.2,
+          "valid": 5
+        },
+        {
+          "correct": 1,
+          "level": 10,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 0.2,
+          "provider_error": 0,
+          "size": 24,
+          "smoothed": 0.2,
+          "valid": 5
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 0.0,
+          "provider_error": 0,
+          "size": 30,
+          "smoothed": 0.0,
+          "valid": 5
+        }
+      ],
+      "levels_tested": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "matched_cost_usd": 1.63690838,
+      "matched_tokens": 3332911,
+      "median_latency_ms": 351325,
+      "missing": 0,
+      "model": {
+        "key": "subq-savant-1-5",
+        "lab": "Subquadratic",
+        "model": "subq-savant-1.5",
+        "name": "SubQ Savant 1.5",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 40,
+      "note": "OpenCode Go via Pi. Default high effort. Five core tasks at L4-L11, add L1-L3 if L4 falls short of 5/5. Costs estimated from Go model catalog. One timeout resumed after all 40 were submitted.",
+      "official": false,
+      "output_capped": 0,
+      "output_tokens": 3260800,
+      "p95_latency_ms": 1625264,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 0,
+      "rank": 9,
+      "rankable": true,
+      "reach": 9.199338554544575,
+      "reasoning_tokens": 3250449,
+      "reasons": [],
+      "recorded_status": "complete",
+      "run_dir": "runs/provisional/2026-10/high/subq-savant-1-5",
+      "run_id": "20261224T043152Z-subq-savant-1-5-22e1c017",
+      "score": 8.878450157597959,
+      "score_bounds": [
+        8.878450157597959,
+        8.878450157597959
+      ],
+      "score_ci": [
+        8.477339661414687,
+        9.482982225315022
+      ],
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.1",
+      "short_note": "monotone plateau inferred at levels [1, 2, 3]",
+      "solved_rate": 0.675,
+      "stability": 8.557561760651343,
+      "status": "complete",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 3332911,
+      "unresolved_levels": [],
+      "valid": 40,
+      "warnings": [
+        "monotone plateau inferred at levels [1, 2, 3]"
+      ]
+    },
+    {
       "accuracy": 0.575,
       "censored": null,
       "completion": 1.0,
@@ -1869,7 +2054,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 9,
+      "rank": 10,
       "rankable": true,
       "reach": 8.763690060558869,
       "reasoning_tokens": 2957885,
@@ -1888,7 +2073,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "2 output limit hit(s) counted wrong; monotone plateau inferred at levels [1, 2, 3]",
+      "short_note": "2 replies hit the output limit and counted as wrong; monotone plateau inferred at levels [1, 2, 3]",
       "solved_rate": 0.575,
       "stability": 7.446764821921417,
       "status": "complete",
@@ -1898,7 +2083,7 @@
       "unresolved_levels": [],
       "valid": 40,
       "warnings": [
-        "2 output limit hit(s) counted wrong",
+        "2 replies hit the output limit and counted as wrong",
         "monotone plateau inferred at levels [1, 2, 3]"
       ]
     },
@@ -2090,7 +2275,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 1,
-      "rank": 10,
+      "rank": 11,
       "rankable": true,
       "reach": 7.840893249201155,
       "reasoning_tokens": 3700449,
@@ -2109,7 +2294,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "1 provider timeout(s); 16 output limit hit(s) counted wrong; cost excludes 1 result(s) with no cost record",
+      "short_note": "1 provider timeout; 16 replies hit the output limit and counted as wrong; 1 result lacks cost data",
       "solved_rate": 0.6666666666666666,
       "stability": 7.522670043094389,
       "status": "complete",
@@ -2119,9 +2304,9 @@
       "unresolved_levels": [],
       "valid": 54,
       "warnings": [
-        "1 provider timeout(s)",
-        "16 output limit hit(s) counted wrong",
-        "cost excludes 1 result(s) with no cost record"
+        "1 provider timeout",
+        "16 replies hit the output limit and counted as wrong",
+        "1 result lacks cost data"
       ]
     },
     {
@@ -2279,7 +2464,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 11,
+      "rank": 12,
       "rankable": true,
       "reach": 7.342501142157966,
       "reasoning_tokens": 103414,
@@ -2466,7 +2651,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 12,
+      "rank": 13,
       "rankable": true,
       "reach": 6.465057391076232,
       "reasoning_tokens": 52664,
@@ -2686,7 +2871,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 13,
+      "rank": 14,
       "rankable": true,
       "reach": 6.289568640859885,
       "reasoning_tokens": 2215662,
@@ -2705,7 +2890,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "28 output limit hit(s) counted wrong",
+      "short_note": "28 replies hit the output limit and counted as wrong",
       "solved_rate": 0.4909090909090909,
       "stability": 5.868395640340652,
       "status": "complete",
@@ -2715,7 +2900,7 @@
       "unresolved_levels": [],
       "valid": 55,
       "warnings": [
-        "28 output limit hit(s) counted wrong"
+        "28 replies hit the output limit and counted as wrong"
       ]
     },
     {
@@ -2871,7 +3056,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 13,
+      "rank": 14,
       "rankable": true,
       "reach": 6.289568640859885,
       "reasoning_tokens": 0,
@@ -2890,7 +3075,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "2 output limit hit(s) counted wrong; monotone plateau inferred at levels [1, 2, 3]",
+      "short_note": "2 replies hit the output limit and counted as wrong; monotone plateau inferred at levels [1, 2, 3]",
       "solved_rate": 0.3,
       "stability": 5.868395640340652,
       "status": "complete",
@@ -2900,7 +3085,7 @@
       "unresolved_levels": [],
       "valid": 40,
       "warnings": [
-        "2 output limit hit(s) counted wrong",
+        "2 replies hit the output limit and counted as wrong",
         "monotone plateau inferred at levels [1, 2, 3]"
       ]
     },
@@ -3023,7 +3208,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 0,
-      "rank": 15,
+      "rank": 16,
       "rankable": true,
       "reach": 4.979833355461259,
       "reasoning_tokens": 28866,
@@ -3243,7 +3428,7 @@
       "precision_levels": [],
       "precision_tasks": 0,
       "provider_errors": 1,
-      "rank": 16,
+      "rank": 17,
       "rankable": true,
       "reach": 4.581871934611508,
       "reasoning_tokens": 1334871,
@@ -3262,7 +3447,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "1 provider timeout(s); cost excludes 1 result(s) with no cost record",
+      "short_note": "1 provider timeout; 1 result lacks cost data",
       "solved_rate": 0.35185185185185186,
       "stability": 4.256397420157441,
       "status": "complete",
@@ -3272,8 +3457,8 @@
       "unresolved_levels": [],
       "valid": 54,
       "warnings": [
-        "1 provider timeout(s)",
-        "cost excludes 1 result(s) with no cost record"
+        "1 provider timeout",
+        "1 result lacks cost data"
       ]
     },
     {
@@ -3376,7 +3561,7 @@
       "precision_levels": [],
       "precision_tasks": 5,
       "provider_errors": 0,
-      "rank": 17,
+      "rank": 18,
       "rankable": true,
       "reach": 3.9716072200101338,
       "reasoning_tokens": 579441,
@@ -3558,7 +3743,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "6 output limit hit(s) counted wrong; monotone plateau inferred at levels [1, 2, 3, 4, 5, 10, 11]",
+      "short_note": "6 replies hit the output limit and counted as wrong; monotone plateau inferred at levels [1, 2, 3, 4, 5, 10, 11]",
       "solved_rate": 0.6470588235294118,
       "stability": 7.522670043094389,
       "status": "aborted",
@@ -3568,7 +3753,7 @@
       "unresolved_levels": [],
       "valid": 17,
       "warnings": [
-        "6 output limit hit(s) counted wrong",
+        "6 replies hit the output limit and counted as wrong",
         "monotone plateau inferred at levels [1, 2, 3, 4, 5, 10, 11]"
       ]
     },
@@ -3776,7 +3961,7 @@
       "score_ci": null,
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "6 output limit hit(s) counted wrong; EQB bounds only: unresolved levels [10, 11]",
+      "short_note": "6 replies hit the output limit and counted as wrong; EQB bounds only: unresolved levels [10, 11]",
       "solved_rate": 0.8409090909090909,
       "stability": null,
       "status": "running",
@@ -3789,7 +3974,7 @@
       ],
       "valid": 44,
       "warnings": [
-        "6 output limit hit(s) counted wrong",
+        "6 replies hit the output limit and counted as wrong",
         "EQB bounds only: unresolved levels [10, 11]"
       ]
     },
@@ -3990,7 +4175,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "7 output limit hit(s) counted wrong; monotone plateau inferred at levels [10, 11]",
+      "short_note": "7 replies hit the output limit and counted as wrong; monotone plateau inferred at levels [10, 11]",
       "solved_rate": 0.8372093023255814,
       "stability": 7.522670043094389,
       "status": "aborted",
@@ -4000,7 +4185,7 @@
       "unresolved_levels": [],
       "valid": 43,
       "warnings": [
-        "7 output limit hit(s) counted wrong",
+        "7 replies hit the output limit and counted as wrong",
         "monotone plateau inferred at levels [10, 11]"
       ]
     },
@@ -4335,7 +4520,7 @@
       "score_ci": null,
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "EQB bounds only: unresolved levels [7, 8, 9, 10, 11]",
+      "short_note": "OAuth credential invalidated during collection; EQB bounds only: unresolved levels [7, 8, 9, 10, 11]",
       "solved_rate": 1.0,
       "stability": null,
       "status": "running",
@@ -4351,6 +4536,7 @@
       ],
       "valid": 29,
       "warnings": [
+        "OAuth credential invalidated during collection",
         "EQB bounds only: unresolved levels [7, 8, 9, 10, 11]"
       ]
     },
@@ -4361,8 +4547,8 @@
       "correct": 7,
       "cost_basis": "recorded",
       "cost_known": true,
-      "cost_partial": true,
-      "cost_per_100_valid": null,
+      "cost_partial": false,
+      "cost_per_100_valid": 57.28349555555556,
       "cost_usd": 5.155514600000001,
       "coverage": 0.6,
       "dataset_hash_ok": true,
@@ -4412,9 +4598,9 @@
         {
           "correct": 0,
           "level": 10,
-          "missing": 0,
+          "missing": 3,
           "output_capped": 0,
-          "provider_error": 5,
+          "provider_error": 2,
           "size": 24,
           "valid": 0
         }
@@ -4427,7 +4613,7 @@
       "matched_cost_usd": null,
       "matched_tokens": null,
       "median_latency_ms": 654836,
-      "missing": 0,
+      "missing": 3,
       "model": {
         "key": "google-gemini-4-argon",
         "lab": "Google",
@@ -4443,7 +4629,7 @@
       "p95_latency_ms": 1197954,
       "precision_levels": [],
       "precision_tasks": 0,
-      "provider_errors": 6,
+      "provider_errors": 3,
       "rank": null,
       "rankable": false,
       "reach": null,
@@ -4464,7 +4650,7 @@
       "score_ci": null,
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "2 output limit hit(s) counted wrong; EQB bounds only: unresolved levels [10, 11]; monotone plateau inferred at levels [1, 2, 3, 4, 5, 6, 7]; cost excludes 3 result(s) with no cost record",
+      "short_note": "run stopped, 3 tasks never submitted; Go quota blocked 3 requests; 2 replies hit the output limit and counted as wrong; EQB bounds only: unresolved levels [10, 11]; monotone plateau inferred at levels [1, 2, 3, 4, 5, 6, 7]",
       "solved_rate": 0.7777777777777778,
       "stability": null,
       "status": "aborted",
@@ -4477,10 +4663,421 @@
       ],
       "valid": 9,
       "warnings": [
-        "2 output limit hit(s) counted wrong",
+        "run stopped, 3 tasks never submitted",
+        "Go quota blocked 3 requests",
+        "2 replies hit the output limit and counted as wrong",
         "EQB bounds only: unresolved levels [10, 11]",
-        "monotone plateau inferred at levels [1, 2, 3, 4, 5, 6, 7]",
-        "cost excludes 3 result(s) with no cost record"
+        "monotone plateau inferred at levels [1, 2, 3, 4, 5, 6, 7]"
+      ]
+    },
+    {
+      "accuracy": 0.3333333333333333,
+      "censored": "incomplete",
+      "completion": 0.3,
+      "correct": 4,
+      "cost_basis": "estimated",
+      "cost_known": true,
+      "cost_partial": false,
+      "cost_per_100_valid": 6.2832954999999995,
+      "cost_usd": 0.75399546,
+      "coverage": 0.3,
+      "dataset_hash_ok": true,
+      "effort": "low",
+      "finished_at": "2026-12-24T03:53:54+00:00",
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [],
+      "input_tokens": 1443,
+      "level_task_counts": {
+        "10": 5,
+        "11": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 2,
+          "level": 4,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 0.4,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 0.4,
+          "valid": 5
+        },
+        {
+          "correct": 1,
+          "level": 5,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 0.2,
+          "provider_error": 0,
+          "size": 8,
+          "smoothed": 0.2857142857142857,
+          "valid": 5
+        },
+        {
+          "correct": 1,
+          "level": 6,
+          "missing": 3,
+          "output_capped": 0,
+          "p": 0.5,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 0.2857142857142857,
+          "valid": 2
+        },
+        {
+          "correct": 0,
+          "level": 7,
+          "missing": 5,
+          "output_capped": 0,
+          "provider_error": 0,
+          "size": 12,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 8,
+          "missing": 5,
+          "output_capped": 0,
+          "provider_error": 0,
+          "size": 15,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 9,
+          "missing": 5,
+          "output_capped": 0,
+          "provider_error": 0,
+          "size": 19,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 10,
+          "missing": 5,
+          "output_capped": 0,
+          "provider_error": 0,
+          "size": 24,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 5,
+          "output_capped": 0,
+          "provider_error": 0,
+          "size": 30,
+          "valid": 0
+        }
+      ],
+      "levels_tested": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "matched_cost_usd": null,
+      "matched_tokens": null,
+      "median_latency_ms": 209970,
+      "missing": 28,
+      "model": {
+        "key": "kimi-k3-2-flash",
+        "lab": "Moonshot AI",
+        "model": "kimi-k3.2-flash",
+        "name": "Kimi K3.2 Flash",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 40,
+      "note": "cost limit reached: $0.6499 >= $0.5500",
+      "official": false,
+      "output_capped": 0,
+      "output_tokens": 626932,
+      "p95_latency_ms": 1025182,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 0,
+      "rank": null,
+      "rankable": false,
+      "reach": null,
+      "reasoning_tokens": 626446,
+      "reasons": [
+        "run status is aborted",
+        "valid completion is 30%",
+        "at least one used level has fewer than 3 valid tasks",
+        "unresolved whole levels: [1, 2, 3, 7, 8, 9, 10, 11]"
+      ],
+      "recorded_status": "aborted",
+      "run_dir": "runs/provisional/2026-10/low/kimi-k3-2-flash",
+      "run_id": "20261224T030111Z-kimi-k3-2-flash-22e1c017",
+      "score": null,
+      "score_bounds": [
+        3.01556311166189,
+        5.8246424016722695
+      ],
+      "score_ci": null,
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.1",
+      "short_note": "cost limit, 28 tasks never submitted; EQB bounds only: unresolved levels [1, 2, 3, 7, 8, 9, 10, 11]",
+      "solved_rate": 0.3333333333333333,
+      "stability": null,
+      "status": "aborted",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 635031,
+      "unresolved_levels": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "valid": 12,
+      "warnings": [
+        "cost limit, 28 tasks never submitted",
+        "EQB bounds only: unresolved levels [1, 2, 3, 7, 8, 9, 10, 11]"
+      ]
+    },
+    {
+      "accuracy": 0.9743589743589743,
+      "censored": "incomplete",
+      "completion": 0.7090909090909091,
+      "correct": 38,
+      "cost_basis": "mixed",
+      "cost_known": true,
+      "cost_partial": true,
+      "cost_per_100_valid": null,
+      "cost_usd": 2.963927424,
+      "coverage": 0.7090909090909091,
+      "dataset_hash_ok": true,
+      "effort": "max",
+      "finished_at": "2026-12-24T05:10:05+00:00",
+      "horizon": 11,
+      "horizon_coordinate": 10.965784284662087,
+      "ignored_levels": [],
+      "inferred_levels": [],
+      "input_tokens": 6174,
+      "level_task_counts": {
+        "1": 5,
+        "10": 5,
+        "11": 5,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5
+      },
+      "levels": [
+        {
+          "correct": 5,
+          "level": 1,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 3,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 2,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 4,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 3,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 5,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 4,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 6,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 5,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 8,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 6,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 10,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 5,
+          "level": 7,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 0,
+          "size": 12,
+          "smoothed": 1.0,
+          "valid": 5
+        },
+        {
+          "correct": 2,
+          "level": 8,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 3,
+          "size": 15,
+          "smoothed": 1.0,
+          "valid": 2
+        },
+        {
+          "correct": 1,
+          "level": 9,
+          "missing": 0,
+          "output_capped": 0,
+          "p": 1.0,
+          "provider_error": 4,
+          "size": 19,
+          "smoothed": 1.0,
+          "valid": 1
+        },
+        {
+          "correct": 0,
+          "level": 10,
+          "missing": 0,
+          "output_capped": 0,
+          "provider_error": 5,
+          "size": 24,
+          "valid": 0
+        },
+        {
+          "correct": 0,
+          "level": 11,
+          "missing": 1,
+          "output_capped": 0,
+          "p": 0.0,
+          "provider_error": 3,
+          "size": 30,
+          "smoothed": 0.0,
+          "valid": 1
+        }
+      ],
+      "levels_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "matched_cost_usd": null,
+      "matched_tokens": null,
+      "median_latency_ms": 121292,
+      "missing": 1,
+      "model": {
+        "key": "kimi-k3-2-flash",
+        "lab": "Moonshot AI",
+        "model": "kimi-k3.2-flash",
+        "name": "Kimi K3.2 Flash",
+        "provider": "opencode-go"
+      },
+      "n_tasks": 55,
+      "note": "billing: 429: {\"type\":\"GoUsageLimitError\",\"message\":\"OpenCode Go usage limit reached (5-hour, resets in 2h 15m). To keep going now, turn on Use balance at https://opencode.ai/console/[workspace]/go?use_balance=1 (it switches back to your Go allowance when the limit resets), or upgrade to Go Plus at https://opencode.ai/console/[workspace]/go?upgrade=1.\"}",
+      "official": false,
+      "output_capped": 0,
+      "output_tokens": 2410975,
+      "p95_latency_ms": 1301591,
+      "precision_levels": [],
+      "precision_tasks": 0,
+      "provider_errors": 15,
+      "rank": null,
+      "rankable": false,
+      "reach": null,
+      "reasoning_tokens": 2408185,
+      "reasons": [
+        "run status is aborted",
+        "valid completion is 71%",
+        "at least one used level has fewer than 3 valid tasks",
+        "unresolved whole levels: [10]"
+      ],
+      "recorded_status": "aborted",
+      "run_dir": "runs/provisional/2026-10/high/kimi-k3-2-flash",
+      "run_id": "20261224T022007Z-kimi-k3-2-flash-8924cf19",
+      "score": null,
+      "score_bounds": [
+        9.494447519083643,
+        10.482892142331043
+      ],
+      "score_ci": null,
+      "score_method": "isotonic-whole-level-log-area",
+      "scoring_version": "3.1",
+      "short_note": "run stopped, 1 task never submitted; 10 provider timeouts; Go quota blocked 4 requests; 1 empty reply; EQB bounds only: unresolved levels [10]; 10 results lack cost data",
+      "solved_rate": 0.9743589743589743,
+      "stability": null,
+      "status": "aborted",
+      "tasks_per_level": 5,
+      "tier": "provisional",
+      "total_tokens": 2445565,
+      "unresolved_levels": [
+        10
+      ],
+      "valid": 39,
+      "warnings": [
+        "run stopped, 1 task never submitted",
+        "10 provider timeouts",
+        "Go quota blocked 4 requests",
+        "1 empty reply",
+        "EQB bounds only: unresolved levels [10]",
+        "10 results lack cost data"
       ]
     },
     {
@@ -4693,7 +5290,7 @@
       ],
       "score_method": "isotonic-whole-level-log-area",
       "scoring_version": "3.1",
-      "short_note": "11 provider timeout(s)",
+      "short_note": "11 provider timeouts",
       "solved_rate": 0.7045454545454546,
       "stability": 6.824809329019743,
       "status": "complete",
@@ -4703,7 +5300,7 @@
       "unresolved_levels": [],
       "valid": 44,
       "warnings": [
-        "11 provider timeout(s)"
+        "11 provider timeouts"
       ]
     },
     {
@@ -5171,5 +5768,5 @@
   "score_method": "isotonic-whole-level-log-area",
   "scoring_version": "3.1",
   "season_seed": 731992,
-  "unranked_count": 9
+  "unranked_count": 11
 }

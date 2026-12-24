@@ -321,6 +321,9 @@ def test_budget_stops_on_equality_and_includes_paid_retries_on_resume(tmp_path, 
     assert provider.calls == 1
     assert result.status == "aborted"
     assert [p.attempts for p in result.predictions] == [1, 0, 0]
+    assert result.summary.missing == 2
+    assert result.summary.status_counts == {"provider_error": 1, "missing": 2}
+    assert result.summary.completion_rate == pytest.approx(1 / 3)
     assert "cost limit" in result.aborted_reason
     assert result.summary.total_cost_usd == 0.25
     assert run_benchmark(config).status == "aborted"
@@ -446,3 +449,21 @@ def test_output_limit_is_always_a_cached_wrong_answer(tmp_path, sleeps, stop, em
     )
     assert run_benchmark(config).summary.output_capped == 1
     assert provider.calls == 1 and not sleeps
+
+
+def test_last_bill_does_not_invalidate_a_fully_answered_bank(tmp_path):
+    bank = build_ladder_bundle([1], tasks_per_level=1)
+    provider = _ScriptedProvider(_spec(), [_success(bank.tasks[0])])
+    result = run_benchmark(
+        RunConfig(
+            model=_spec(),
+            dataset=bank,
+            out_dir=tmp_path,
+            provider=provider,
+            max_cost=0.0001,
+        )
+    )
+    assert result.status == "complete"
+    assert result.summary.correct == 1
+    assert result.aborted_reason is None
+    assert "cost limit" in result.metadata["cost_warning"]

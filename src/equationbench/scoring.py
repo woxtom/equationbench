@@ -73,7 +73,8 @@ def _latency(values: Sequence[int], p: float) -> int | None:
 
 def score_predictions(predictions: Iterable[Prediction], tasks: Sequence[Task]) -> ScoreSummary:
     """Summarize a run.  Missing predictions count as incorrect."""
-    by_id = {p.task_id: p for p in predictions}
+    # A stopped batch can store zero-attempt placeholders for safe resumption.
+    by_id = {p.task_id: p for p in predictions if p.attempts > 0}
     matched = [by_id[task.task_id] for task in tasks if task.task_id in by_id]
     missing = len(tasks) - len(matched)
     correct = sum(1 for p in matched if p.correct)

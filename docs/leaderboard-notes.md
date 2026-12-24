@@ -9,6 +9,12 @@
 - `≈` means at least one cost was estimated. `*` marks missing cost records. Older records may have no source flag. Totals describe recorded usage and can omit earlier retries. Subscription charges may differ. The website excludes partial and unknown costs from the cost chart.
 - Compare routes, effort and measured levels before interpreting costs or scores. Precision tasks refine success rates. They do not change the integration weights.
 
+## OpenCode Go collection on 23–24 December 2026
+
+- SubQ Savant 1.4 Free retired during collection. Both efforts remain unranked. SubQ Savant 1.5 high was evaluated independently.
+- Kimi K3.2 Flash max stopped at the five-hour Go quota. Low stopped at its cost limit. Zero-attempt records represent tasks never sent. Workspace identifiers in quota errors were redacted. Model answers and usage were preserved.
+- In the common 40-task comparison, Hy4 Flash high and off each solved 12 tasks. Their recorded costs were approximately $0.62 and $0.14. The matched totals in the JSON and CSV exclude L1–L3. Totals can omit calls interrupted by the host restart.
+
 ## Reproducibility
 
 The shared scoring horizon is L11 (30 variables). Success there flags a possible

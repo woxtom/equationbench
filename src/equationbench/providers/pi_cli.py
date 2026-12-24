@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -17,6 +18,11 @@ from pathlib import Path
 from typing import Any
 
 from ..types import Completion, ModelSpec
+
+
+def redact_workspace(text: str) -> str:
+    """Keep the provider's error and reset time without publishing account links."""
+    return re.sub(r"\bwrk_[A-Za-z0-9_-]{12,}", "[workspace]", text)
 
 
 def _content_text(content: Any) -> str:
@@ -51,7 +57,10 @@ def _classify_error(text: str) -> str:
         return "billing"
     if "429" in lowered or "rate limit" in lowered or "too many requests" in lowered:
         return "rate_limit"
-    if "401" in lowered or "403" in lowered or "unauthorized" in lowered or "forbidden" in lowered:
+    if any(
+        marker in lowered
+        for marker in ("401", "403", "unauthorized", "forbidden", "invalidated oauth token")
+    ):
         return "auth"
     if "timeout" in lowered or "timed out" in lowered:
         return "timeout"
@@ -156,7 +165,8 @@ class PiCliProvider:
                 last_error = Completion(
                     text="",
                     latency_ms=elapsed,
-                    error=combined.strip()[-4000:] or f"pi exited with {process.returncode}",
+                    error=redact_workspace(combined.strip())[-4000:]
+                    or f"pi exited with {process.returncode}",
                     error_kind=kind,
                     attempts=attempt + 1,
                     raw_stdout=process.stdout,
@@ -186,7 +196,7 @@ class PiCliProvider:
                     latency_ms=elapsed,
                     model_info=parsed.get("model_info", {}),
                     stop_reason=parsed.get("stop_reason"),
-                    error=str(parsed["error"])[-4000:],
+                    error=redact_workspace(str(parsed["error"]))[-4000:],
                     error_kind=parsed.get("error_kind", "provider_error"),
                     attempts=attempt + 1,
                     raw_stdout=process.stdout,
