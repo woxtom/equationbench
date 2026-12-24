@@ -85,10 +85,9 @@ the mitigation.
   on a free route. Monetary estimates can differ from subscription usage.
   Partial records are excluded from the cost chart. Historical trials may
   lack the cost of earlier retries or interrupted requests.
-- For like-for-like usage comparisons, the website can restrict both charts
-  to the same 40 core tasks at L4–L11. It requires a valid answer on each
-  task and a complete record of the plotted metric. This changes the usage
-  axis only. The JSON and CSV fields are `matched_cost_usd` and `matched_tokens`.
+- For like-for-like comparisons, the table shows usage for the same 40 core
+  tasks at L4–L11 when you hover a cost or token count. It requires a valid answer on each
+  task and a complete record of the plotted metric. The charts show whole-run totals. The JSON and CSV fields are `matched_cost_usd` and `matched_tokens`.
 - Prefer full-grid coverage and predeclared precision sampling. The adaptive
   runner is not implemented. Total cost depends on the selected task set, so
   cost charts are descriptive rather than controlled efficiency comparisons.

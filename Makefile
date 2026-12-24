@@ -25,7 +25,7 @@ verify: lint test measure leaderboard-check
 
 site:
 	mkdir -p site/data
-	cp docs/index.html docs/style.css docs/leaderboard.md site/
+	cp docs/index.html docs/leaderboard.md site/
 	cp data/leaderboard.json data/leaderboard.csv site/data/
 
 clean:

@@ -26,14 +26,14 @@ process.stdin.on("end", async () => {
   const {script, payload} = JSON.parse(input);
   const nodes = new Map();
   const document = {getElementById: id => {
-    if (!nodes.has(id)) nodes.set(id, {innerHTML: "", textContent: "", showModal() {this.open = true;}});
+    if (!nodes.has(id)) nodes.set(id, {innerHTML: "", outerHTML: "", textContent: "", remove() {}});
     return nodes.get(id);
   }};
   const context = {document, fetch: async () => ({ok: true, json: async () => payload})};
   vm.runInNewContext(script, context);
   // Flush the fetch -> json -> render promise chain.
   await new Promise(resolve => setImmediate(resolve));
-  const board = nodes.get("board").innerHTML;
+  const board = nodes.get("board").outerHTML;
   assert.ok(board.includes("EQB (95% CI)"));
   assert.ok(board.includes("bounds"));
   assert.ok(board.includes("9.58"));
@@ -49,32 +49,13 @@ process.stdin.on("end", async () => {
       (id === "chart-cost" ? r.cost_known && !r.cost_partial && r.cost_usd >= 0 : r.total_tokens > 0)).length;
     assert.equal((chart.match(/<circle/g) || []).length, expected);
   }
-  nodes.get("board").onclick({target: {closest: () => ({dataset: {row: "0"}})}});
-  assert.ok(nodes.get("detail").open);
-  assert.ok(nodes.get("receipt").innerHTML.includes("stability"));
-  assert.ok(nodes.get("receipt").innerHTML.includes(payload.rows[0].run_dir));
-  assert.ok(nodes.get("receipt").innerHTML.includes("L11"));
-  nodes.get("matched").checked = true;
-  nodes.get("matched").oninput();
-  assert.ok(nodes.get("chart-cost").innerHTML.includes("40 shared tasks"));
-  assert.equal((nodes.get("chart-cost").innerHTML.match(/<circle/g) || []).length,
-    payload.rows.filter(r => r.rankable && r.matched_cost_usd != null).length);
-  assert.equal(board, nodes.get("board").innerHTML);
-  const search = nodes.get("search");
-  search.value = "no matching models";
-  search.oninput();
-  assert.ok(nodes.get("board").innerHTML.includes("No matching runs"));
-  assert.ok(!nodes.get("chart-cost").innerHTML.includes("<svg"));
-  search.value = "deepseek";
-  nodes.get("grid").checked = true;
-  nodes.get("ranked").checked = true;
-  search.oninput();
-  assert.ok(nodes.get("board").innerHTML.includes("9.58"));
-  assert.ok(!nodes.get("board").innerHTML.includes("GPT-"));
-  assert.ok(!nodes.get("board").innerHTML.includes("inferred"));
-  assert.ok(nodes.get("chart-cost").innerHTML.includes("<svg"));
+  assert.ok(board.includes("Same 40 tasks"));
+  assert.ok(board.includes(payload.rows[0].run_dir));
+  assert.ok(board.includes("<th>Note</th>") && board.includes("<th>Effort</th>"));
+  assert.equal((board.match(/<th[ >]/g) || []).length, 9);
+  assert.ok(!board.includes('class="strip"'));
   const free = {...payload.rows[0], cost_usd: 0, cost_known: true, cost_partial: false};
-  context.scatter(nodes.get("chart-cost"), [free], true);
+  context.render({...payload, rows:[free]});
   const freeChart = nodes.get("chart-cost").innerHTML;
   assert.ok(freeChart.includes("$0") && freeChart.includes("<circle"));
   assert.ok(!freeChart.includes("NaN") && !freeChart.includes("Infinity"));
