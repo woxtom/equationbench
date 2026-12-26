@@ -23,11 +23,9 @@ _ANSWER_FORMAT = {
     "integer": '{"answer": "123"} (the value must be an exact integer)',
     "rational": (
         '{"answer": "17/24"} (the value must be an exact reduced rational; '
-        'integers are allowed when the denominator is 1)'
+        "integers are allowed when the denominator is 1)"
     ),
-    "integer_list": (
-        '{"answer": [3, -1, 7]} (exact integers in the requested order)'
-    ),
+    "integer_list": ('{"answer": [3, -1, 7]} (exact integers in the requested order)'),
 }
 
 _ANSWER_REQUIREMENT = {
@@ -52,7 +50,11 @@ def wrap_task(body: str, answer_type: AnswerType) -> str:
 
 def prompt_fingerprint() -> str:
     """Hash-relevant representation of the prompt contract."""
-    return SYSTEM_PROMPT + "\n" + "\n".join(
-        f"{key}:{_ANSWER_FORMAT[key]}:{_ANSWER_REQUIREMENT[key]}"
-        for key in sorted(_ANSWER_FORMAT)
+    return (
+        SYSTEM_PROMPT
+        + "\n"
+        + "\n".join(
+            f"{key}:{_ANSWER_FORMAT[key]}:{_ANSWER_REQUIREMENT[key]}"
+            for key in sorted(_ANSWER_FORMAT)
+        )
     )

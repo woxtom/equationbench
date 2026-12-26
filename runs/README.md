@@ -1,16 +1,13 @@
-# Run receipts
+# Public receipts
 
-Each directory holds `run.json` (protocol, route, hash and timestamps),
-`predictions.jsonl` (answers and infrastructure failures), `summary.json` and
-`eqb.json`. Historical receipts may have `frontier.json` instead. The builder
-regenerates tasks, checks the raw answers and computes the current EQB.
+Each directory under `v4/` contains `run.json` with the model, protocol, matrix bank and environment, `predictions.jsonl` with the raw final responses and per-call telemetry, and `summary.json` with aggregate statistics.
 
-- `official/` holds direct, maximum-effort reference runs.
-- `provisional/` holds exploratory configurations, including routed models.
-- `community/` holds [reviewed contributions](../docs/submission.md).
-- `pilot/` and `_archive/` preserve earlier experiments outside the leaderboard.
-- `logs/` and `probes/` are ignored local work. Probes are unranked.
+Use `uv run eqb score runs/v4/DIRECTORY --publishable --json` to regenerate the matrices, verify grades and inspect the fitted capacity. The leaderboard derives EQB directly from verified trials. Logs, credentials, sessions and raw transport events stay local.
 
-The effort in the receipt takes precedence over historical directory names.
-Keep one output path per model, route and effort. Reuse it to resume the same
-run. Use `--extend` to add levels without paying for valid answers again.
+[Submission guide](../docs/submission.md) · [Previous receipts](https://github.com/woxtom/equationbench/tree/v3.1-linear/runs)
+
+## First v4 measurements
+
+The four launch runs were collected through Pi 1.11.0 during development, before the first v4 commit. Their environment records the previous Git tag with a dirty working tree. The v4 generator version, seed, per-size counts and task hash identify the actual banks. The published verifier regenerates these banks, checks the raw answers against the v4 rules and replays the selection policy. No answers were imported from the archive.
+
+Each run had a 40-system budget and a 900-second request timeout. The high-effort runs used four concurrent requests per model. The lower-effort runs used three. Native output stops and over-budget replies were retained as wrong answers. The Pi costs are estimates for subscription traffic.

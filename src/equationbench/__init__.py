@@ -1,11 +1,15 @@
-"""EquationBench: exact linear-system reasoning on an open-ended ladder."""
+"""EquationBench measures the capacity to solve exact dense linear systems."""
 
-from __future__ import annotations
-
-__version__ = "2.0.0"
+__version__ = "4.0.0"
 BENCHMARK_NAME = "EquationBench"
-DATASET_VERSION = "v2"
-GENERATOR_VERSION = "2.0.0"
+DATASET_VERSION = "v4"
+GENERATOR_VERSION = "4.0.0"
 PROMPT_VERSION = "1.0"
-SCORING_VERSION = "3.1"
-FRONTIER_SCORING_VERSION = "2.2"
+SCORING_VERSION = "4.0"
+OUTPUT_BUDGET = 8192
+TOKENS_PER_VARIABLE = 8
+
+
+def output_limit(size: int) -> int:
+    """Leave space for the answer vector even at arbitrarily large dimensions."""
+    return max(OUTPUT_BUDGET, TOKENS_PER_VARIABLE * size)

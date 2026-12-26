@@ -220,3 +220,30 @@ def test_workspace_redaction_preserves_quota_evidence():
 def test_pi_codex_quota_exhaustion_stops_remaining_requests():
     event = {"type": "error", "error": "Codex error: The usage limit has been reached"}
     assert PiCliProvider._parse_stdout(json.dumps(event))["error_kind"] == "billing"
+
+
+def test_pi_sends_large_prompt_on_stdin_and_preserves_effort(monkeypatch):
+    import subprocess
+
+    prompt = "matrix\n" * 50000
+    calls = []
+
+    def pi(command, **opts):
+        calls.append(command)
+        assert opts["input"] == prompt and prompt not in command
+        for flag in (
+            "--no-tools",
+            "--no-session",
+            "--no-context-files",
+            "--no-extensions",
+            "--no-skills",
+            "--no-mcp",
+            "--offline",
+        ):
+            assert flag in command
+        assert command[command.index("--thinking") + 1] == "max"
+        return subprocess.CompletedProcess(command, 1, "", "invalid thinking level")
+
+    monkeypatch.setattr("subprocess.run", pi)
+    result = PiCliProvider(COMPAT_SPEC).complete("sys", prompt, 10)
+    assert result.error and len(calls) == 1

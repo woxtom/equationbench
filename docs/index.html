@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EquationBench Linear — Leaderboard</title>
-<meta name="description" content="How large a dense integer linear system can a language model solve exactly? Reach and reliability in one integrated success score.">
+<meta name="description" content="How large a dense integer linear system can a language model solve exactly? EquationBench v4 measures reliability and reach in matrix dimensions.">
 <style>
   :root {
     --bg: #ffffff;
@@ -50,8 +50,6 @@
   td.model { font-weight: 600; }
   td.model small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
   .ci { color: var(--muted); font-weight: 400; font-size: 12px; }
-  .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); color: var(--muted); }
-  .badge.official { border-color: var(--accent); color: var(--accent); }
   .note { color: var(--muted); font-size: 12px; white-space: normal; min-width: 220px; }
   ul { margin: 0 0 14px; padding-left: 20px; color: var(--muted); }
   li { margin-bottom: 6px; }
@@ -63,20 +61,27 @@
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent); margin: 0 5px 0 14px; vertical-align: -1px; }
   .legend i:first-child { margin-left: 0; }
   .legend i.front { background: var(--accent); }
+  @media (max-width: 600px) {
+    table { min-width: 0; font-size: 13px; }
+    th, td { padding: 9px 6px; }
+    th, td.model small { font-size: 11px; }
+    .note { min-width: 190px; }
+  }
 </style>
 </head>
 <body>
 <main>
   <h1>EquationBench Linear</h1>
   <p class="lede">
-    How large a dense integer linear system can a language model solve exactly?
-    Every task is a system <b>A·x = b</b> with a unique integer solution. The model
-    gets one prompt, no tools, and must return the exact vector. The score is the
-    area under its success curve, combining reach and reliability in one number.
+    How large a dense system <b>A·x = b</b> can a language model solve exactly?
+    The model must return the unique integer solution within its output budget, without tools.
+    EQB is the largest dimension where its estimated chance of passing the
+    challenge reaches 50%.
   </p>
   <div class="links">
     <span><a href="https://github.com/woxtom/equationbench">Source and run receipts</a></span>
-    <span><a href="leaderboard.md">Method and caveats</a></span>
+    <span><a href="methodology.md">Method</a></span>
+    <span><a href="leaderboard.md">Results by size</a></span>
     <span><a href="data/leaderboard.csv">CSV</a></span>
     <span><a href="data/leaderboard.json">JSON</a></span>
   </div>
@@ -108,21 +113,19 @@
 
   <h2>How to read it</h2>
   <ul>
-    <li><b>EQB</b> is effective solved levels: 1 plus the area under the isotonic exact-solve curve. Higher is better. The shared scoring grid is whole levels L1–L11, interpolated in log system size. Half levels and the <a href="https://github.com/woxtom/equationbench/tree/main/runs/pilot/2026-10/codex-2026-12-l12">38-variable L12 test</a> are diagnostics only.</li>
-    <li>A full level of difficulty solved with 60% probability contributes 0.6 points. The score is not a frontier size or a percentage. Costs and tokens do not affect rank.</li>
-    <li>Missing grid points receive monotone bounds, not invented outcomes. Fitted 100%/0% plateaus can identify untested easy/hard levels; notes disclose these inferences. Bootstrap intervals are conditional on this model and can understate uncertainty at all-pass/all-fail levels.</li>
-    <li><b>Solved</b> counts exact answers over all tasks. <b>Cover</b> counts valid answers over all tasks. Output limits count as wrong, even on empty replies. Timeouts and provider faults lower coverage.</li>
-    <li><b>Tokens</b> is the whole run, input plus output. Hover for the split. Rows that cover more levels use more tokens.</li>
-    <li>Ranges labeled <b>bounds</b> reflect unresolved levels, not 95% confidence intervals, and are unranked. <b>†</b> marks a finite estimate that fails the ranking rules.</li>
-    <li><b>≈</b> marks estimates and <b>*</b> marks missing cost records. Totals can omit interrupted calls and differ from subscription charges. Hover a cost for its L4–L11 comparison on the same 40 tasks when available.</li>
-    <li>Official rows use a direct provider at max effort with full coverage. Provisional and community rows need at least 90% coverage. Model names link to receipts.</li>
+    <li><b>EQB</b> measures matrix size. To pass a challenge at 40, solve all three independent 32×32 systems and at least one of three 40×40 systems. The smaller dimension is 80% of the target, rounded down.</li>
+    <li>The search doubles or halves the target, then bisects the gap until the targets are one dimension apart. We fit solve rates that can only decrease as size grows. A rank needs six trials at each size used for the last passing and first failing challenges.</li>
+    <li><b>One flip</b> shows the range of EQB estimates if any one valid result changes on the same tasks. This measures sensitivity and carries no confidence guarantee. Ranges and inequalities in place of a score are unranked. <b>†</b> marks a tentative estimate.</li>
+    <li><b>Solved</b> counts exact answers within budget. Length stops and over-budget answers count as wrong. <b>Note</b> shows how many capped responses still contained the exact vector. The budget includes reasoning and allows 8,192 output tokens through dimension 1,024, then eight per variable. <b>Cover</b> is the share of scheduled tasks with valid results. Timeouts and provider faults pause the search.</li>
+    <li><b>Tokens</b> and <b>Cost</b> cover the entire adaptive run. Runs can have different sizes and task counts. <b>≈</b> marks estimated costs and <b>*</b> marks missing cost records. Totals may omit interrupted calls and can differ from subscription charges.</li>
+    <li>Equal scores share a rank. Model names link to receipts. <a href="https://github.com/woxtom/equationbench/tree/v3.1-linear">Archived v3 results</a> use a different scale.</li>
   </ul>
 
   <footer>
-    Unofficial. Not peer-reviewed. One measurement, not a general math score.
+    Independent benchmark of exact linear systems.
     Tasks are regenerated from a published seed, so every row can be re-run.
     <br>
-    Source: <a href="https://github.com/woxtom/equationbench">github.com/woxtom/equationbench</a>
+    <a href="https://github.com/woxtom/equationbench">github.com/woxtom/equationbench</a>
   </footer>
 </main>
 
@@ -131,14 +134,17 @@ const fmt = (v, d = 2) => (v == null ? "—" : Number(v).toFixed(d));
 const pct = (v) => (v == null ? "—" : Math.round(v * 100) + "%");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+function boundsLabel([lo, hi]) {
+  if (lo == null) return hi == null ? "—" : "≤" + hi;
+  if (hi == null) return "≥" + lo;
+  return lo === hi ? String(lo) : lo + "–" + hi;
+}
+
 function scoreCell(r) {
-  if (r.rankable && r.score != null) {
-    const ci = r.score_ci ? ` <span class="ci">${fmt(r.score_ci[0])}–${fmt(r.score_ci[1])}</span>` : "";
-    return fmt(r.score) + ci;
-  }
-  if (r.score == null && r.score_bounds) return `${fmt(r.score_bounds[0])}–${fmt(r.score_bounds[1])} <span class="ci">bounds</span>`;
-  if (r.score != null) return fmt(r.score) + "†";
-  return "—";
+  if (r.score == null) return esc(boundsLabel(r.score_bounds));
+  if (!r.rankable) return esc(r.score) + "†";
+  const variation = r.sensitivity ? esc(boundsLabel(r.sensitivity)) : "—";
+  return `${esc(r.score)} <span class="ci" title="Range if a single result changes">(${variation})</span>`;
 }
 
 function compactTokens(n) {
@@ -150,15 +156,14 @@ function compactTokens(n) {
 
 function tokenCell(r) {
   const total = r.total_tokens || 0;
-  const tip = `input ${compactTokens(r.input_tokens)} · output ${compactTokens(r.output_tokens)} · reasoning ${compactTokens(r.reasoning_tokens)}` +
-    (r.matched_tokens == null ? "" : ` · same 40 tasks ${compactTokens(r.matched_tokens)}`);
+  const tip = `input ${compactTokens(r.input_tokens)} · output ${compactTokens(r.output_tokens)} · reasoning ${compactTokens(r.reasoning_tokens)}`;
   return `<span title="${esc(tip)}">${compactTokens(total)}</span>`;
 }
 
 function costCell(r) {
   if (!r.cost_known || r.cost_usd == null) return "unknown";
   const approx = ["mixed", "estimated"].includes(r.cost_basis) ? "≈" : "";
-  return approx + "$" + fmt(r.cost_usd) + (r.cost_partial ? "*" : "");
+  return approx + "$" + fmt(r.cost_usd, r.cost_usd < 0.1 ? 3 : 2) + (r.cost_partial ? "*" : "");
 }
 
 function shortName(name) {
@@ -181,8 +186,8 @@ function scatter(hostId, legendId, rows, cfg) {
   const host = document.getElementById(hostId);
   const legend = document.getElementById(legendId);
   if (!pts.length) {
-    host.remove();
-    legend.remove();
+    host.textContent = "No confirmed scores with data for this chart.";
+    legend.hidden = true;
     return;
   }
   legend.hidden = false;
@@ -205,7 +210,7 @@ function scatter(hostId, legendId, rows, cfg) {
   );
   const isFront = new Set(frontier.map((p) => p.run_dir));
 
-  const W = 900, H = 300;
+  const W = Math.max(320, Math.min(900, host.clientWidth || 900)), H = 300;
   const m = { l: 56, r: 20, t: 18, b: 44 };
   const values = pts.map(cfg.value);
   const xmin = Math.min(cfg.min, ...values.filter(v => v > 0));
@@ -220,12 +225,17 @@ function scatter(hostId, legendId, rows, cfg) {
   const MUTED = 'fill="var(--muted)" font-size="11"';
   const grid = [];
   const ticks = values.includes(0) ? [[0, "$0"], ...cfg.ticks] : cfg.ticks;
+  let tickEnd = -Infinity;
   for (const [v, label] of ticks) {
     const x = X(v);
+    const half = label.length * 3.3;
+    if (x - half < tickEnd + 6) continue;
+    tickEnd = x + half;
     grid.push(`<line x1="${x}" y1="${m.t}" x2="${x}" y2="${H - m.b}" ${LINE} opacity="0.45"/>`);
     grid.push(`<text x="${x}" y="${H - m.b + 18}" text-anchor="middle" ${MUTED}>${label}</text>`);
   }
-  for (let s = 0; s <= Math.floor(ymax); s++) {
+  const step = Math.max(1, Math.ceil(ymax / 12));
+  for (let s = 0; s <= Math.floor(ymax); s += step) {
     const y = Y(s);
     grid.push(`<line x1="${m.l}" y1="${y}" x2="${W - m.r}" y2="${y}" ${LINE} opacity="0.45"/>`);
     grid.push(`<text x="${m.l - 10}" y="${y + 4}" text-anchor="end" ${MUTED}>${s}</text>`);
@@ -245,7 +255,7 @@ function scatter(hostId, legendId, rows, cfg) {
     const label = counts[p.model?.key] > 1 ? `${name} (${effortTag(p.effort)})` : name;
     let pick;
     // Keep crowded labels inside the plot. A rank is enough when the full name won't fit.
-    for (const text of [`${label} ${p.score.toFixed(2)}`, `#${p.rank}`]) {
+    for (const text of [`${label} ${p.score}`, `#${p.rank}`]) {
       const w = text.length * 6.2;
       for (const dy of [0, -16, 16, -32, 32, 48]) {
         for (const side of ["right", "left"]) {
@@ -301,7 +311,7 @@ const CHARTS = [
     ],
     value: (r) => r.cost_usd,
     tip: (p) =>
-      `${p.model?.name} (${effortTag(p.effort)}) · EQB ${p.score.toFixed(2)}, ` +
+      `${p.model?.name} (${effortTag(p.effort)}) · EQB ${p.score}, ` +
       `cost ${costCell(p)}`,
   },
   {
@@ -320,7 +330,7 @@ const CHARTS = [
     ],
     value: (r) => r.total_tokens,
     tip: (p) =>
-      `${p.model?.name} (${effortTag(p.effort)}) · EQB ${p.score.toFixed(2)}, ` +
+      `${p.model?.name} (${effortTag(p.effort)}) · EQB ${p.score}, ` +
       `${compactTokens(p.total_tokens)} tokens ` +
       `(in ${compactTokens(p.input_tokens)}, out ${compactTokens(p.output_tokens)}, ` +
       `reasoning ${compactTokens(p.reasoning_tokens)})`,
@@ -330,7 +340,7 @@ const CHARTS = [
 function render(data) {
   const rows = data.rows || [];
   const meta = document.getElementById("meta");
-  meta.textContent = `${rows.length} rows · ${data.ranked_count} ranked · scoring v${data.scoring_version} · horizon L${data.horizon} · built ${data.generated_at.slice(0, 10)} · season seed ${data.season_seed}`;
+  meta.textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} · ${data.ranked_count} ranked · scoring v${data.scoring_version} · ${data.protocol.output_tokens.toLocaleString("en-US")} base output tokens · latest run ${data.generated_at?.slice(0, 10) || "—"} · seed ${data.season_seed}`;
 
   const head = `
     <table>
@@ -339,7 +349,7 @@ function render(data) {
           <th class="num">#</th>
           <th>Model</th>
           <th>Effort</th>
-          <th class="num">EQB (95% CI)</th>
+          <th class="num">EQB (one flip)</th>
           <th class="num">Solved</th>
           <th class="num">Cover</th>
           <th class="num">Tokens</th>
@@ -353,21 +363,23 @@ function render(data) {
     <tr>
       <td class="num">${r.rank ?? "—"}</td>
       <td class="model"><a style="color:inherit" href="https://github.com/woxtom/equationbench/tree/main/${esc(encodeURI(r.run_dir))}">${esc(r.model?.name)}</a>
-        <small>${esc(r.model?.provider)} · ${esc(r.rankable ? r.tier : "unranked")}</small>
+        <small>${esc(r.model?.provider)} · ${esc(r.rankable ? "confirmed" : "unranked")}</small>
       </td>
       <td>${esc(r.effort)}</td>
       <td class="num">${scoreCell(r)}</td>
       <td class="num">${r.correct}/${r.n_tasks}</td>
       <td class="num">${pct(r.coverage)}</td>
       <td class="num">${tokenCell(r)}</td>
-      <td class="num" title="${r.matched_cost_usd == null ? "No complete matched cost" : "Same 40 tasks · $" + fmt(r.matched_cost_usd)}">${costCell(r)}</td>
-      <td class="note">${esc(r.short_note || "")}</td>
+      <td class="num" title="${esc(r.cost_basis)} · ${r.n_tasks} scheduled tasks">${costCell(r)}</td>
+      <td class="note">${esc(r.short_note || "").replace(" · ", "<br>")}</td>
     </tr>`).join("");
 
   document.getElementById("board").outerHTML =
     `<div class="wrap">${head}${body}</tbody></table></div>`;
 
-  CHARTS.forEach((c) => scatter(c.host, c.legend, rows, c));
+  const draw = () => CHARTS.forEach((c) => scatter(c.host, c.legend, rows, c));
+  draw();
+  if (typeof window !== "undefined") window.addEventListener("resize", draw);
 }
 
 fetch("data/leaderboard.json", { cache: "no-cache" })

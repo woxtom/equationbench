@@ -92,7 +92,7 @@ class PiCliProvider:
         if self._owned_workdir:
             shutil.rmtree(self.workdir, ignore_errors=True)
 
-    def _command(self, system: str, prompt: str, *, include_thinking: bool) -> list[str]:
+    def _command(self, system: str) -> list[str]:
         command = [
             self.executable,
             "-p",
@@ -114,127 +114,100 @@ class PiCliProvider:
         ]
         if self.offline:
             command.append("--offline")
-        if include_thinking and self.spec.thinking:
+        if self.spec.thinking:
             command.extend(["--thinking", self.spec.thinking])
-        command.append(prompt)
         return command
 
     def complete(self, system: str, prompt: str, timeout: float | None) -> Completion:
         started = time.perf_counter()
-        include_thinking = True
-        last_error: Completion | None = None
-        for attempt in range(2):
-            command = self._command(system, prompt, include_thinking=include_thinking)
-            try:
-                process = subprocess.run(
-                    command,
-                    cwd=self.workdir,
-                    capture_output=True,
-                    text=True,
-                    timeout=timeout,
-                    env=os.environ.copy(),
-                )
-            except subprocess.TimeoutExpired as exc:
-                elapsed = int((time.perf_counter() - started) * 1000)
-                message = (
-                    f"provider timed out after {timeout:.0f}s"
-                    if timeout is not None
-                    else "provider timed out"
-                )
-                return Completion(
-                    text="",
-                    latency_ms=elapsed,
-                    error=message,
-                    error_kind="timeout",
-                    attempts=attempt + 1,
-                    raw_stdout=(exc.stdout or "") if isinstance(exc.stdout, str) else "",
-                    raw_stderr=(exc.stderr or "") if isinstance(exc.stderr, str) else "",
-                )
-            except OSError as exc:
-                elapsed = int((time.perf_counter() - started) * 1000)
-                return Completion(
-                    text="",
-                    latency_ms=elapsed,
-                    error=str(exc),
-                    error_kind="provider_error",
-                    attempts=attempt + 1,
-                )
-
+        command = self._command(system)
+        try:
+            process = subprocess.run(
+                command,
+                input=prompt,
+                cwd=self.workdir,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                env=os.environ.copy(),
+            )
+        except subprocess.TimeoutExpired as exc:
             elapsed = int((time.perf_counter() - started) * 1000)
-            combined = (process.stdout or "") + "\n" + (process.stderr or "")
-            if process.returncode != 0:
-                kind = _classify_error(combined)
-                last_error = Completion(
-                    text="",
-                    latency_ms=elapsed,
-                    error=redact_workspace(combined.strip())[-4000:]
-                    or f"pi exited with {process.returncode}",
-                    error_kind=kind,
-                    attempts=attempt + 1,
-                    raw_stdout=process.stdout,
-                    raw_stderr=process.stderr,
-                )
-                # Some providers have no "off" thinking level. Retry once without
-                # the flag rather than failing the task.
-                if (
-                    attempt == 0
-                    and include_thinking
-                    and self.spec.thinking
-                    and "thinking" in combined.lower()
-                    and ("support" in combined.lower() or "invalid" in combined.lower())
-                ):
-                    include_thinking = False
-                    continue
-                return last_error
-
-            parsed = self._parse_stdout(process.stdout or "")
-            # The runner owns retries and the cost limit. Never silently
-            # repeat an empty or failed request inside the adapter.
-            if parsed.get("error"):
-                return Completion(
-                    text=parsed.get("text", ""),
-                    usage=parsed.get("usage", {}),
-                    cost_usd=parsed.get("cost_usd"),
-                    latency_ms=elapsed,
-                    model_info=parsed.get("model_info", {}),
-                    stop_reason=parsed.get("stop_reason"),
-                    error=redact_workspace(str(parsed["error"]))[-4000:],
-                    error_kind=parsed.get("error_kind", "provider_error"),
-                    attempts=attempt + 1,
-                    raw_stdout=process.stdout,
-                    raw_stderr=process.stderr,
-                )
-
-            text = parsed.get("text", "")
-            if not text.strip():
-                return Completion(
-                    text="",
-                    usage=parsed.get("usage", {}),
-                    cost_usd=parsed.get("cost_usd"),
-                    latency_ms=elapsed,
-                    model_info=parsed.get("model_info", {}),
-                    stop_reason=parsed.get("stop_reason"),
-                    error="provider returned an empty assistant message",
-                    error_kind="empty",
-                    attempts=attempt + 1,
-                    raw_stdout=process.stdout,
-                    raw_stderr=process.stderr,
-                )
+            message = (
+                f"provider timed out after {timeout:.0f}s"
+                if timeout is not None
+                else "provider timed out"
+            )
             return Completion(
-                text=text,
+                text="",
+                latency_ms=elapsed,
+                error=message,
+                error_kind="timeout",
+                raw_stdout=(exc.stdout or "") if isinstance(exc.stdout, str) else "",
+                raw_stderr=(exc.stderr or "") if isinstance(exc.stderr, str) else "",
+            )
+        except OSError as exc:
+            elapsed = int((time.perf_counter() - started) * 1000)
+            return Completion(
+                text="",
+                latency_ms=elapsed,
+                error=str(exc),
+                error_kind="provider_error",
+            )
+
+        elapsed = int((time.perf_counter() - started) * 1000)
+        combined = (process.stdout or "") + "\n" + (process.stderr or "")
+        if process.returncode != 0:
+            kind = _classify_error(combined)
+            return Completion(
+                text="",
+                latency_ms=elapsed,
+                error=redact_workspace(combined.strip())[-4000:]
+                or f"pi exited with {process.returncode}",
+                error_kind=kind,
+                raw_stdout=process.stdout,
+                raw_stderr=process.stderr,
+            )
+        parsed = self._parse_stdout(process.stdout or "")
+        # The runner owns retries and the cost limit. Never silently
+        # repeat an empty or failed request inside the adapter.
+        if parsed.get("error"):
+            return Completion(
+                text=parsed.get("text", ""),
                 usage=parsed.get("usage", {}),
                 cost_usd=parsed.get("cost_usd"),
                 latency_ms=elapsed,
                 model_info=parsed.get("model_info", {}),
                 stop_reason=parsed.get("stop_reason"),
-                attempts=attempt + 1,
+                error=redact_workspace(str(parsed["error"]))[-4000:],
+                error_kind=parsed.get("error_kind", "provider_error"),
                 raw_stdout=process.stdout,
                 raw_stderr=process.stderr,
             )
-        return last_error or Completion(
-            text="",
-            latency_ms=int((time.perf_counter() - started) * 1000),
-            error="unknown provider failure",
+
+        text = parsed.get("text", "")
+        if not text.strip():
+            return Completion(
+                text="",
+                usage=parsed.get("usage", {}),
+                cost_usd=parsed.get("cost_usd"),
+                latency_ms=elapsed,
+                model_info=parsed.get("model_info", {}),
+                stop_reason=parsed.get("stop_reason"),
+                error="provider returned an empty assistant message",
+                error_kind="empty",
+                raw_stdout=process.stdout,
+                raw_stderr=process.stderr,
+            )
+        return Completion(
+            text=text,
+            usage=parsed.get("usage", {}),
+            cost_usd=parsed.get("cost_usd"),
+            latency_ms=elapsed,
+            model_info=parsed.get("model_info", {}),
+            stop_reason=parsed.get("stop_reason"),
+            raw_stdout=process.stdout,
+            raw_stderr=process.stderr,
         )
 
     @staticmethod
@@ -281,7 +254,6 @@ class PiCliProvider:
                     "model": message.get("model"),
                     "api": message.get("api"),
                     "thinkingLevel": message.get("thinkingLevel"),
-                    "responseId": message.get("responseId"),
                 },
                 "stop_reason": stop_reason,
                 "error": error_text,

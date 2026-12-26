@@ -8,7 +8,6 @@ import os
 import platform
 import re
 import subprocess
-import sys
 import threading
 import time
 from collections import Counter
@@ -24,12 +23,13 @@ from . import (
     DATASET_VERSION,
     GENERATOR_VERSION,
     PROMPT_VERSION,
+    output_limit,
 )
 from .dataset import DatasetBundle, dataset_hash
 from .prompts import SYSTEM_PROMPT, prompt_fingerprint
 from .providers import make_provider
 from .providers.base import Provider
-from .scoring import ScoreSummary, prediction_cost, score_predictions
+from .scoring import ScoreSummary, prediction_cost, score_predictions, token_totals
 from .types import Completion, ModelSpec, Prediction, Task, hit_output_cap, sha256_text
 from .verify import grade_response
 
@@ -49,7 +49,7 @@ def slugify(text: str) -> str:
 def _git_commit() -> str | None:
     try:
         result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+            ["git", "describe", "--always", "--dirty", "--abbrev=40"],
             capture_output=True,
             text=True,
             timeout=5,
@@ -129,6 +129,7 @@ def _prediction_from_error(
     status = "timeout" if completion.error_kind == "timeout" else "provider_error"
     return Prediction(
         task_id=task.task_id,
+        output_budget=output_limit(task.size),
         model_key=model_key,
         raw_response=completion.text or "",
         parsed_answer=None,
@@ -149,7 +150,11 @@ def _prediction_from_error(
 def _prediction_from_completion(
     task: Task, model_key: str, completion: Completion, attempts: int, started_at: str
 ) -> Prediction:
-    if completion.error or hit_output_cap(completion.stop_reason):
+    if (
+        completion.error
+        or hit_output_cap(completion.stop_reason)
+        or int(completion.usage.get("output") or 0) > output_limit(task.size)
+    ):
         return _prediction_from_error(task, model_key, completion, attempts, started_at)
     graded = grade_response(completion.text, task.answer, task.answer_type)
     status = graded.status
@@ -157,6 +162,7 @@ def _prediction_from_completion(
         status = "refusal"
     return Prediction(
         task_id=task.task_id,
+        output_budget=output_limit(task.size),
         model_key=model_key,
         raw_response=completion.text,
         parsed_answer=graded.parsed_answer,
@@ -182,7 +188,11 @@ def load_predictions(path: Path, *, strict: bool = False) -> list[Prediction]:
         if not line.strip():
             continue
         try:
-            predictions.append(Prediction.from_dict(json.loads(line)))
+            record = json.loads(line)
+            p = Prediction.from_dict(record)
+            if strict and p.to_dict() != record:
+                raise ValueError("inconsistent prediction fields or cap grade")
+            predictions.append(p)
         except (ValueError, KeyError, TypeError) as exc:
             if strict:
                 raise ValueError(f"{path}:{number}: invalid prediction") from exc
@@ -213,6 +223,7 @@ def _run_benchmark(config: RunConfig) -> RunResult:
     tasks = config.dataset.tasks
     if not tasks:
         raise ValueError("no tasks selected")
+    public_model = model.to_dict()
     selected_ids = [task.task_id for task in tasks]
 
     run_id = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{slugify(model.key)}-{sha256_text(str(selected_ids))[:8]}"
@@ -254,13 +265,15 @@ def _run_benchmark(config: RunConfig) -> RunResult:
             "extra",
         )
         if (
-            any(prior["model"].get(k) != getattr(model, k) for k in identity)
+            any(prior["model"].get(k) != public_model[k] for k in identity)
             or prior["dataset"].get("dataset_sha256") != bank_hash
             or prior.get("system_prompt_sha256") != sha256_text(config.system_prompt)
         ):
             raise ValueError("cached receipt has a different model, effort, prompt or task bank")
     elif any(not p.is_infra for p in existing):
         raise ValueError("cannot resume valid predictions without run.json")
+    if prior:
+        run_id = prior["run_id"]
     if config.extend and not prior:
         raise ValueError("--extend requires an existing run.json")
     pending = [t for t in tasks if t.task_id not in previous or previous[t.task_id].is_infra]
@@ -298,7 +311,9 @@ def _run_benchmark(config: RunConfig) -> RunResult:
 
     check_budget()
     if config.max_cost is not None and any(
-        not p.is_infra and prediction_cost(p) is None for p in existing
+        (not p.is_infra or p.error == "missing generated token count")
+        and prediction_cost(p) is None
+        for p in existing
     ):
         stop("cached results lack costs, cannot enforce max_cost")
 
@@ -310,7 +325,7 @@ def _run_benchmark(config: RunConfig) -> RunResult:
         "prompt_fingerprint": sha256_text(prompt_fingerprint()),
         "system_prompt_sha256": sha256_text(config.system_prompt),
         "run_id": run_id,
-        "model": model.to_dict(),
+        "model": public_model,
         "dataset": {
             "name": config.dataset.manifest.get("name"),
             "path": str(config.dataset.path),
@@ -328,11 +343,9 @@ def _run_benchmark(config: RunConfig) -> RunResult:
             "system_prompt": config.system_prompt,
         },
         "environment": {
-            "host": platform.node(),
             "platform": platform.platform(),
             "python": platform.python_version(),
-            "argv": sys.argv,
-            "git_commit": _git_commit(),
+            "git_revision": _git_commit(),
         },
         "started_at": started_at,
         "finished_at": None,
@@ -349,12 +362,15 @@ def _run_benchmark(config: RunConfig) -> RunResult:
         started = utc_now()
         attempts = cached.attempts if cached else 0
         previous_cost = prediction_cost(cached) if cached else None
+        prior_tokens = token_totals(cached) if cached else Counter()
         last: Completion | None = None
         for attempt in range(config.retries + 1):
             if abort.is_set():
                 break
-            if last is not None and (amount := prediction_cost(last)) is not None:
-                previous_cost = (previous_cost or 0.0) + amount
+            if last is not None:
+                prior_tokens.update(token_totals(last))
+                if (amount := prediction_cost(last)) is not None:
+                    previous_cost = (previous_cost or 0.0) + amount
             try:
                 completion = provider.complete(config.system_prompt, task.prompt, timeout)
             except Exception as exc:  # pragma: no cover - provider-specific failures
@@ -363,6 +379,17 @@ def _run_benchmark(config: RunConfig) -> RunResult:
                     latency_ms=0,
                     error=f"provider raised {type(exc).__name__}: {exc}",
                     error_kind="provider_error",
+                )
+            if (
+                not completion.error
+                and not hit_output_cap(completion.stop_reason)
+                and (
+                    type(completion.usage.get("output")) is not int
+                    or completion.usage["output"] < 1
+                )
+            ):
+                completion = replace(
+                    completion, error="missing generated token count", error_kind="metering"
                 )
             last = completion
             attempts += completion.attempts
@@ -374,13 +401,27 @@ def _run_benchmark(config: RunConfig) -> RunResult:
                 cost_so_far += amount or 0.0
                 if completion.error and kind in fatal_kinds:
                     stop(f"{kind}: {completion.error}")
-                if config.max_cost is not None and amount is None and not completion.error:
+                if (
+                    config.max_cost is not None
+                    and amount is None
+                    and (
+                        not completion.error
+                        or kind == "metering"
+                        or hit_output_cap(completion.stop_reason)
+                        or completion.usage.get("output")
+                    )
+                ):
                     stop("no cost returned, cannot enforce max_cost")
                 check_budget()
             if not completion.error or abort.is_set():
                 break
             retryable = kind in {"timeout", "rate_limit", "transient", "empty", "provider_error"}
-            if not retryable or attempt >= config.retries or hit_output_cap(completion.stop_reason):
+            if (
+                not retryable
+                or attempt >= config.retries
+                or hit_output_cap(completion.stop_reason)
+                or int(completion.usage.get("output") or 0) > output_limit(task.size)
+            ):
                 break
             sleep_for = min(30.0, 2.0**attempt)
             if kind == "rate_limit":
@@ -395,6 +436,8 @@ def _run_benchmark(config: RunConfig) -> RunResult:
                 0,
                 started,
             )
+        if any(prior_tokens.values()):
+            last = replace(last, usage={**last.usage, "retryTokens": dict(prior_tokens)})
         if previous_cost is not None:
             last = replace(last, usage={**last.usage, "retryCostUSD": previous_cost})
         return _prediction_from_completion(task, model.key, last, attempts, started)
@@ -442,7 +485,7 @@ def _run_benchmark(config: RunConfig) -> RunResult:
     ):
         run_meta["cost_warning"] = abort_reason.pop()
     status = "complete"
-    if summary.status_counts.get("provider_error", 0) > 0:
+    if any(p.is_infra for p in selected_predictions):
         # Provider errors are infrastructure failures, not model answers. A run
         # with any of them is not eligible for an official leaderboard row.
         status = "incomplete"
@@ -459,12 +502,7 @@ def _run_benchmark(config: RunConfig) -> RunResult:
         }
     )
     _atomic_json(run_path, run_meta)
-    summary_dict = {
-        **run_meta,
-        "score": summary.to_dict(),
-        "summary": summary.to_dict(),
-    }
-    _atomic_json(summary_path, summary_dict)
+    _atomic_json(summary_path, summary.to_dict())
     return RunResult(
         run_id=run_id,
         run_dir=run_dir,

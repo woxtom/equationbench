@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "docs/index.html"
+      - "docs/methodology.md"
       - "Makefile"
       - "data/leaderboard.json"
       - "data/leaderboard.csv"

@@ -13,7 +13,7 @@ from equationbench.verify import (
     "raw,answer_type,expected",
     [
         ('{"answer": "123"}', "integer", "123"),
-        ("```json\n{\"answer\": 123}\n```", "integer", "123"),
+        ('```json\n{"answer": 123}\n```', "integer", "123"),
         ("The answer is 1,234.", "integer", "1234"),
         ("\\boxed{123}", "integer", "123"),
         ("2^10", "integer", "1024"),
@@ -59,3 +59,27 @@ def test_parser_rejects_wrong_or_approximate_answers(raw, answer_type, expected)
 
 def test_canonicalize_expected_list():
     assert canonicalize_answer("[3, -1, 7]", "integer_list") == "[3, -1, 7]"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "x1 = 3.5, x2 = 4",
+        "x1 = 3/2, x2 = 4",
+        "x1 = 3, x1 = 4",
+        "x1 = 3, x3 = 4",
+        '{"x1": 3, "x9": 4}',
+        '{"answer": [3.00000000000000000001, 4]}',
+        '{"answer": [[0, 0], [3, 4]]}',
+        "[3,,4]",
+        "[3,4.00000000000000000001]",
+        "[3,4+1e-9999999999]",
+    ],
+)
+def test_vector_requires_exact_complete_coordinates(raw):
+    assert not grade_response(raw, "[3, 4]", "integer_list").correct
+
+
+def test_vector_allows_exact_equivalent_values():
+    assert grade_response('{"answer": [3.0000, "8/2"]}', "[3, 4]", "integer_list").correct
+    assert grade_response("x2=4, x1=3", "[3, 4]", "integer_list").correct

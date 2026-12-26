@@ -1,8 +1,7 @@
 """Deterministic seed derivation.
 
-Every task is a pure function of (master_seed, family, level, index, versions).
-This is the foundation of the benchmark's reproducibility and of its private
-holdout: the generator is public, the master seed is not.
+Every task is a pure function of (master_seed, family, size, index, versions).
+A shared seed pairs overlapping tasks across adaptive runs.
 """
 
 from __future__ import annotations
@@ -14,7 +13,7 @@ import random
 def derive_seed(
     master_seed: int | str,
     family: str,
-    level: int,
+    size: int,
     index: int,
     generator_version: str,
     prompt_version: str,
@@ -24,7 +23,7 @@ def derive_seed(
         [
             str(master_seed),
             family,
-            str(level),
+            str(size),
             str(index),
             generator_version,
             prompt_version,
@@ -38,7 +37,7 @@ def derive_seed(
 def rng_for(
     master_seed: int | str,
     family: str,
-    level: int,
+    size: int,
     index: int,
     generator_version: str,
     prompt_version: str,
@@ -47,7 +46,7 @@ def rng_for(
     seed = derive_seed(
         master_seed,
         family,
-        level,
+        size,
         index,
         generator_version,
         prompt_version,
@@ -58,10 +57,10 @@ def rng_for(
 
 def task_id_for(
     family: str,
-    level: int,
+    size: int,
     seed: int,
     generator_version: str,
     prompt_version: str,
 ) -> str:
-    material = f"{family}:{level}:{seed}:{generator_version}:{prompt_version}"
+    material = f"{family}:{size}:{seed}:{generator_version}:{prompt_version}"
     return hashlib.sha256(material.encode("utf-8")).hexdigest()[:16]

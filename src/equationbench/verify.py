@@ -51,7 +51,7 @@ def extract_answer_text(raw: str) -> str | None:
 
     # 1. The last JSON object containing an "answer" key. Use raw_decode so
     # nested arrays/objects (e.g. a list of integers) are handled correctly.
-    decoder = json.JSONDecoder()
+    decoder = json.JSONDecoder(parse_float=str)
     candidates: list[Any] = []
     for match in re.finditer(r"\{", text):
         start = match.start()
@@ -101,9 +101,7 @@ def extract_answer_text(raw: str) -> str | None:
             return _strip_outer(matches[-1])
 
     # 5. A JSON-like object with an unquoted answer (handled after JSON).
-    match = re.search(
-        r'"answer"\s*:\s*([^\n]+?)\s*\}?\s*$', text, flags=re.IGNORECASE
-    )
+    match = re.search(r'"answer"\s*:\s*([^\n]+?)\s*\}?\s*$', text, flags=re.IGNORECASE)
     if match:
         return _strip_outer(match.group(1))
 
@@ -194,8 +192,12 @@ def _safe_fraction(expression: str) -> Fraction:
             if isinstance(node.value, int):
                 return Fraction(node.value)
             if isinstance(node.value, float):
-                # Exact decimal conversion, but reject non-finite values.
-                return Fraction(str(node.value))
+                # Reading the AST float would round near-integers before comparison.
+                literal = ast.get_source_segment(expression, node) or ""
+                exponent = re.search(r"[eE]([+-]?[0-9_]+)$", literal)
+                if exponent and abs(int(exponent.group(1))) > 1000:
+                    raise ParseError("decimal exponent is too large")
+                return Fraction(literal)
             raise ParseError("non-numeric constant")
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
             value = evaluate(node.operand)
@@ -217,7 +219,8 @@ def _safe_fraction(expression: str) -> Fraction:
                 if right.denominator != 1:
                     raise ParseError("non-integer exponent")
                 exponent = int(right)
-                if abs(exponent) > 100_000:
+                bits = max(left.numerator.bit_length(), left.denominator.bit_length())
+                if bits * abs(exponent) > 100_000:
                     raise ParseError("exponent is too large")
                 if exponent < 0 and left == 0:
                     raise ParseError("division by zero")
@@ -270,64 +273,51 @@ def _parse_rational_text(text: str) -> Fraction:
     return _safe_fraction(_strip_outer(text))
 
 
+def _ordered_values(pairs: list[tuple[int, int]]) -> list[int]:
+    ordered = sorted(pairs)
+    if not ordered or any(idx != i for i, (idx, _) in enumerate(ordered, 1)):
+        raise ParseError("expected exactly one value per variable starting at x1")
+    return [value for _, value in ordered]
+
+
 def _parse_integer_list_text(text: str) -> list[int]:
     text = _strip_outer(text)
-    # Prefer a JSON array anywhere in the payload.
-    arrays = re.findall(r"\[[^\[\]]*\]", text, flags=re.DOTALL)
-    for candidate in reversed(arrays):
+    if text.startswith(("[", "{")):
         try:
-            data = json.loads(candidate)
+            # Keep decimal literals exact all the way through integer validation.
+            data = json.loads(text, parse_float=str)
         except json.JSONDecodeError:
-            continue
-        if isinstance(data, list) and all(
-            isinstance(x, (int, float, str)) and not isinstance(x, bool) for x in data
-        ):
-            return [int(_parse_integer_text(str(x))) for x in data]
-    # A tuple, perhaps with LaTeX commas.
-    tuples = re.findall(r"\([^()]*\)", text, flags=re.DOTALL)
-    for candidate in reversed(tuples):
-        inner = candidate[1:-1].strip()
-        if not inner:
-            continue
-        pieces = [p for p in re.split(r"[,;]", inner) if p.strip()]
-        if len(pieces) >= 1:
-            try:
-                return [_parse_integer_text(p) for p in pieces]
-            except ParseError:
-                continue
-    # Labeled values: x1 = 3, x2 = -1, ...
-    labeled = re.findall(
-        r"(?:x|a|y)_?\s*(\d+)\s*[=:]\s*([+-]?\d+)", text, flags=re.IGNORECASE
-    )
-    if labeled:
-        ordered = sorted(((int(idx), int(value)) for idx, value in labeled), key=lambda p: p[0])
-        return [value for _, value in ordered]
-    # A JSON object keyed by variable name.
-    for candidate in reversed(re.findall(r"\{[^{}]*\}", text, flags=re.DOTALL)):
-        try:
-            data = json.loads(candidate)
-        except json.JSONDecodeError:
-            continue
+            data = None
+        if isinstance(data, list):
+            if not all(type(x) in (int, str) for x in data):
+                raise ParseError("expected one flat integer vector")
+            return [_parse_integer_text(str(x)) for x in data]
         if isinstance(data, dict):
             pairs = []
             for key, value in data.items():
-                match = re.fullmatch(r"[A-Za-z]?_?(\d+)", str(key))
-                if match:
-                    pairs.append((int(match.group(1)), int(_parse_integer_text(str(value)))))
-            if pairs:
-                return [value for _, value in sorted(pairs)]
-    # Comma-separated numbers in the final line.
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    for line in reversed(lines):
-        line = re.sub(r"^.*?(?:answer|solution)\s*[=:]\s*", "", line, flags=re.IGNORECASE)
-        pieces = [p for p in re.split(r"[,;]", line) if p.strip()]
-        if len(pieces) >= 2:
-            try:
-                return [_parse_integer_text(p) for p in pieces]
-            except ParseError:
-                pass
-    # A single value is a valid one-element list only if it is clearly a list.
-    raise ParseError("could not find a complete list of integers")
+                match = re.fullmatch(r"[xX]?_?(\d+)", key)
+                if not match or type(value) not in (int, str):
+                    raise ParseError("invalid variable assignment")
+                pairs.append((int(match[1]), _parse_integer_text(str(value))))
+            return _ordered_values(pairs)
+
+    # Tuple, plain comma-separated vector, or complete labeled assignments.
+    if (text.startswith("(") and text.endswith(")")) or (
+        text.startswith("[") and text.endswith("]")
+    ):
+        text = text[1:-1]
+    pieces = re.split(r"[,;]", text)
+    if len(pieces) < 2 or any(not p.strip() for p in pieces):
+        raise ParseError("could not find a complete list of integers")
+    if "=" in text or ":" in text:
+        pairs = []
+        for piece in pieces:
+            match = re.fullmatch(r"\s*[xX]_?(\d+)\s*[=:]\s*([^=:]+)", piece)
+            if not match:
+                raise ParseError("invalid variable assignment")
+            pairs.append((int(match[1]), _parse_integer_text(match[2])))
+        return _ordered_values(pairs)
+    return [_parse_integer_text(piece) for piece in pieces]
 
 
 def canonicalize_answer(raw: str, answer_type: AnswerType) -> str:
@@ -343,12 +333,12 @@ def canonicalize_answer(raw: str, answer_type: AnswerType) -> str:
 
 
 def grade_response(raw: str, expected: str, answer_type: AnswerType) -> GradeResult:
-    extracted = extract_answer_text(raw)
-    if extracted is None:
-        return GradeResult(False, None, "unparseable", "no answer found")
     try:
+        extracted = extract_answer_text(raw)
+        if extracted is None:
+            return GradeResult(False, None, "unparseable", "no answer found")
         parsed = canonicalize_answer(extracted, answer_type)
-    except ParseError as exc:
+    except (ValueError, RecursionError, ArithmeticError) as exc:
         return GradeResult(False, None, "unparseable", str(exc))
     try:
         expected_canonical = canonicalize_answer(expected, answer_type)

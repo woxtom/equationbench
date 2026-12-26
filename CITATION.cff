@@ -1,24 +1,22 @@
 cff-version: 1.2.0
 message: "If you use EquationBench, please cite this benchmark and its version."
-title: "EquationBench Linear: An Open-Ended Frontier Benchmark for Exact Linear-System Reasoning"
+title: "EquationBench Linear v4"
 type: software
 authors:
   - name: "EquationBench Contributors"
-version: 2.0.0
-date-released: "2026-10-17"
+version: 4.0.0
+date-released: "2026-12-26"
 license: MIT
-repository-code: "https://github.com/equationbench/equationbench"
-url: "https://github.com/equationbench/equationbench"
+repository-code: "https://github.com/woxtom/equationbench"
+url: "https://woxtom.github.io/equationbench/"
 abstract: >-
-  EquationBench Linear is a closed-book benchmark of dense integer linear
-  systems with exact ground truth. Tasks are generated on an open-ended
-  geometric ladder of system sizes, and models are scored by the 50% frontier:
-  the largest system they solve reliably. Because the ladder extends, the score
-  has no fixed ceiling.
+  EquationBench measures the largest dense linear system dimension at which a
+  model passes a challenge combining consistent exact solves at a smaller
+  dimension with occasional success at the target dimension. An adaptive
+  search confirms the crossing without a predefined largest system.
 keywords:
   - large language models
   - benchmark
   - linear systems
   - exact arithmetic
-  - frontier evaluation
   - leaderboard

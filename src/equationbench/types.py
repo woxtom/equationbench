@@ -7,6 +7,8 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from . import OUTPUT_BUDGET
+
 AnswerType = Literal["integer", "rational", "integer_list"]
 ParseStatus = Literal[
     "correct",
@@ -19,28 +21,13 @@ ParseStatus = Literal[
 
 
 #: Failures of the provider, not answers from the model.  They are excluded from
-#: per-level exact-solve denominators.
+#: per-size exact-solve denominators.
 INFRA_STATUSES: tuple[ParseStatus, ...] = ("provider_error", "timeout")
 
 
 def hit_output_cap(stop_reason: str | None) -> bool:
     """Use the provider's stop signal. Token counts alone vary across models."""
     return (stop_reason or "").lower() in {"length", "max_tokens", "max_output_tokens"}
-
-
-Level = int | float
-
-
-def normalize_level(value: float) -> Level:
-    """A ladder level: a whole number, or a half level such as ``10.5``.
-
-    Whole levels are always ``int``, because a level's text form is part of its
-    task seed and ``"10.0"`` would generate different tasks from ``"10"``.
-    """
-    doubled = float(value) * 2
-    if not doubled.is_integer():
-        raise ValueError(f"levels must be whole or half steps, got {value}")
-    return int(value) if float(value).is_integer() else float(value)
 
 
 def canonical_json(value: Any) -> str:
@@ -67,7 +54,7 @@ class GenResult:
 class Task:
     task_id: str
     family: str
-    level: Level
+    size: int
     seed: int
     prompt: str
     answer: str
@@ -82,7 +69,7 @@ class Task:
         return {
             "task_id": self.task_id,
             "family": self.family,
-            "level": self.level,
+            "size": self.size,
             "prompt": self.prompt,
         }
 
@@ -90,7 +77,7 @@ class Task:
         data: dict[str, Any] = {
             "task_id": self.task_id,
             "family": self.family,
-            "level": self.level,
+            "size": self.size,
             "seed": self.seed,
             "prompt": self.prompt,
             "answer_type": self.answer_type,
@@ -109,7 +96,7 @@ class Task:
         return cls(
             task_id=data["task_id"],
             family=data["family"],
-            level=normalize_level(data["level"]),
+            size=int(data["size"]),
             seed=int(data["seed"]),
             prompt=data["prompt"],
             answer=data["answer"],
@@ -138,10 +125,9 @@ class Prediction:
     stop_reason: str | None = None
     started_at: str | None = None
     finished_at: str | None = None
+    output_budget: int = OUTPUT_BUDGET
 
     def __post_init__(self) -> None:
-        # Apply v3.1 to live and historical responses, including empty ones
-        # formerly stored as provider errors. Keep the original response.
         if self.output_capped:
             self.parse_status = "wrong"
             self.correct = False
@@ -150,7 +136,10 @@ class Prediction:
 
     @property
     def output_capped(self) -> bool:
-        return hit_output_cap(self.stop_reason)
+        return (
+            hit_output_cap(self.stop_reason)
+            or int(self.usage.get("output") or 0) > self.output_budget
+        )
 
     @property
     def is_infra(self) -> bool:
@@ -173,6 +162,9 @@ class Prediction:
             "stop_reason": self.stop_reason,
             "started_at": self.started_at,
             "finished_at": self.finished_at,
+            **(
+                {"output_budget": self.output_budget} if self.output_budget != OUTPUT_BUDGET else {}
+            ),
         }
 
     @classmethod
@@ -193,6 +185,7 @@ class Prediction:
             stop_reason=data.get("stop_reason"),
             started_at=data.get("started_at"),
             finished_at=data.get("finished_at"),
+            output_budget=data.get("output_budget", OUTPUT_BUDGET),
         )
 
 
@@ -251,5 +244,7 @@ class ModelSpec:
             "price_input": self.price_input,
             "price_output": self.price_output,
             "max_output_tokens": self.max_output_tokens,
-            "extra": self.extra,
+            # Adapter options can include private request headers. Their fingerprint
+            # still prevents a resume with different generation parameters.
+            "extra": {"sha256": sha256_text(canonical_json(self.extra))} if self.extra else {},
         }

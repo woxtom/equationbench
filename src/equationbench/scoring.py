@@ -1,10 +1,11 @@
 """Run summaries: accuracy, usage, cost, and latency for a set of predictions.
 
-The score itself is computed in :mod:`equationbench.area`.
+The score itself is computed in :mod:`equationbench.capacity`.
 """
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
@@ -20,7 +21,7 @@ class ScoreSummary:
     correct: int
     output_capped: int
     accuracy: float
-    by_level: dict[str, dict[str, float | int]]
+    by_size: dict[str, dict[str, float | int]]
     status_counts: dict[str, int]
     missing: int
     completion_rate: float
@@ -38,18 +39,6 @@ class ScoreSummary:
         return asdict(self)
 
 
-def scored_status(recorded: str, predictions: Sequence[Prediction], expected: int) -> str:
-    """Recover complete banks marked incomplete solely by pre-v3.1 cap errors."""
-    if (
-        recorded == "incomplete"
-        and len(predictions) == expected
-        and any(p.output_capped for p in predictions)
-        and not any(p.parse_status == "provider_error" for p in predictions)
-    ):
-        return "complete"
-    return recorded
-
-
 def prediction_cost(prediction: Prediction | Completion) -> float | None:
     cost = (prediction.usage or {}).get("cost")
     if isinstance(cost, dict) and cost.get("total") is not None:
@@ -62,8 +51,14 @@ def prediction_cost(prediction: Prediction | Completion) -> float | None:
     return amount
 
 
-def _usage_total(predictions: Sequence[Prediction], key: str) -> int:
-    return sum(int((p.usage or {}).get(key, 0) or 0) for p in predictions)
+TOKEN_FIELDS = ("input", "output", "reasoning", "totalTokens")
+
+
+def token_totals(call: Completion | Prediction) -> Counter:
+    # Retry tokens contribute to cost charts but never change the answer allowance.
+    totals = Counter(call.usage.get("retryTokens", {}))
+    totals.update({k: int(call.usage.get(k) or 0) for k in TOKEN_FIELDS})
+    return totals
 
 
 def _latency(values: Sequence[int], p: float) -> int | None:
@@ -72,43 +67,49 @@ def _latency(values: Sequence[int], p: float) -> int | None:
 
 
 def score_predictions(predictions: Iterable[Prediction], tasks: Sequence[Task]) -> ScoreSummary:
-    """Summarize a run.  Missing predictions count as incorrect."""
+    """Summarize delivered requests and the accuracy among valid trials."""
     # A stopped batch can store zero-attempt placeholders for safe resumption.
     by_id = {p.task_id: p for p in predictions if p.attempts > 0}
     matched = [by_id[task.task_id] for task in tasks if task.task_id in by_id]
     missing = len(tasks) - len(matched)
-    correct = sum(1 for p in matched if p.correct)
+    valid = {p.task_id: p for p in matched if not p.is_infra}
+    correct = sum(p.correct for p in valid.values())
     status_counts = Counter(p.parse_status for p in matched)
     if missing:
         status_counts["missing"] = missing
 
-    by_level: dict[str, dict[str, float | int]] = {}
-    for level in sorted({task.level for task in tasks}):
-        at_level = [task for task in tasks if task.level == level]
-        solved = sum(1 for t in at_level if t.task_id in by_id and by_id[t.task_id].correct)
-        by_level[str(level)] = {
-            "n": len(at_level),
+    by_size: dict[str, dict[str, float | int]] = {}
+    for size in sorted({task.size for task in tasks}):
+        at_size = [valid[t.task_id] for t in tasks if t.size == size and t.task_id in valid]
+        if not at_size:
+            continue
+        solved = sum(p.correct for p in at_size)
+        by_size[str(size)] = {
+            "n": len(at_size),
             "correct": solved,
-            "accuracy": solved / len(at_level),
+            "accuracy": solved / len(at_size),
         }
 
     costs = [cost for p in matched if (cost := prediction_cost(p)) is not None]
     latencies = [p.latency_ms for p in matched if p.latency_ms > 0]
+    tokens = Counter()
+    for p in matched:
+        tokens.update(token_totals(p))
     return ScoreSummary(
         n=len(tasks),
         correct=correct,
         output_capped=sum(p.output_capped for p in matched),
-        accuracy=correct / len(tasks) if tasks else 0.0,
-        by_level=by_level,
+        accuracy=correct / len(valid) if valid else 0.0,
+        by_size=by_size,
         status_counts=dict(status_counts),
         missing=missing,
         completion_rate=len(matched) / len(tasks) if tasks else 0.0,
-        total_cost_usd=sum(costs) if costs else None,
+        total_cost_usd=math.fsum(costs) if costs else None,
         cost_known=bool(costs),
-        input_tokens=_usage_total(matched, "input"),
-        output_tokens=_usage_total(matched, "output"),
-        reasoning_tokens=_usage_total(matched, "reasoning"),
-        total_tokens=_usage_total(matched, "totalTokens"),
+        input_tokens=tokens["input"],
+        output_tokens=tokens["output"],
+        reasoning_tokens=tokens["reasoning"],
+        total_tokens=tokens["totalTokens"],
         median_latency_ms=_latency(latencies, 0.5),
         p95_latency_ms=_latency(latencies, 0.95),
     )

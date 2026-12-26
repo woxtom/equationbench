@@ -23,8 +23,7 @@ def test_determinant_matches_sympy():
 
 def test_format_linear_equation():
     assert (
-        format_linear_equation([1, -1, 0, 2], 7, ["x1", "x2", "x3", "x4"])
-        == "x1 - x2 + 2*x4 = 7"
+        format_linear_equation([1, -1, 0, 2], 7, ["x1", "x2", "x3", "x4"]) == "x1 - x2 + 2*x4 = 7"
     )
     assert format_linear_equation([0, 0], 0, ["x1", "x2"]) == "0 = 0"
 

@@ -5,13 +5,13 @@ import random
 
 import pytest
 
-from equationbench.ladder_run import build_ladder_bundle
+from equationbench.dataset import build_bank
 from equationbench.types import Completion, ModelSpec
 
 
 @pytest.fixture(scope="session")
 def tiny_dataset():
-    return build_ladder_bundle([1, 2, 3, 4, 5], tasks_per_level=1)
+    return build_bank({2: 1, 3: 1, 4: 1, 5: 1, 6: 1})
 
 
 class FakeProvider:
@@ -61,3 +61,46 @@ def fake_provider_factory(tiny_dataset):
         return provider
 
     return make
+
+
+@pytest.fixture(scope="session")
+def bank_by_prompt():
+    return {t.prompt: t for t in build_bank({n: 6 for n in range(2, 17)}).tasks}
+
+
+@pytest.fixture
+def threshold_provider(bank_by_prompt):
+    class ThresholdProvider:
+        def __init__(self, spec, cutoff=5):
+            self.spec = spec
+            self.cutoff = cutoff
+            self.calls = []
+            self.fail = set()
+
+        def complete(self, system, prompt, timeout):
+            item = bank_by_prompt[prompt]
+            self.calls.append(item.task_id)
+            if item.task_id in self.fail:
+                return Completion(text="", error="timeout", error_kind="timeout")
+            answer = item.answer if item.size <= self.cutoff else "[0]"
+            return Completion(
+                text='{"answer": ' + answer + "}",
+                usage={"input": 100, "output": 30, "totalTokens": 130},
+                cost_usd=0.003,
+                latency_ms=100,
+                model_info={
+                    "model": self.spec.model,
+                    "provider": self.spec.provider,
+                    "thinkingLevel": self.spec.thinking,
+                },
+                stop_reason="stop",
+            )
+
+    return ThresholdProvider
+
+
+@pytest.fixture
+def test_model():
+    return ModelSpec(
+        key="local-test", name="Model", lab="Example", provider="test", model="m", thinking="high"
+    )

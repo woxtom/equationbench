@@ -10,8 +10,7 @@ from ..types import Completion, ModelSpec
 class Provider(Protocol):
     spec: ModelSpec
 
-    def complete(self, system: str, prompt: str, timeout: float | None) -> Completion:
-        ...
+    def complete(self, system: str, prompt: str, timeout: float | None) -> Completion: ...
 
 
 class ProviderError(RuntimeError):

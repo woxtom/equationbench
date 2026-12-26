@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from equationbench.ladder_run import build_ladder_bundle
+from equationbench.dataset import build_bank
 from equationbench.runner import RunConfig, run_benchmark
 
 
@@ -97,7 +97,7 @@ def test_resume_retries_provider_errors(tiny_dataset, fake_provider_factory, tmp
     spec = ModelSpec(key="fake-model", name="Fake Model", lab="Test", provider="fake", model="fake")
     out = tmp_path / "retry"
     out.mkdir()
-    one_task = build_ladder_bundle([1], tasks_per_level=1)
+    one_task = build_bank({2: 1})
     task = one_task.tasks[0]
     failed = Prediction(
         task_id=task.task_id,
@@ -178,7 +178,7 @@ def _failure(message, kind):
 
 
 def test_runner_retries_transient_error_then_succeeds(tmp_path, sleeps):
-    one_task = build_ladder_bundle([1], tasks_per_level=1)
+    one_task = build_bank({2: 1})
     task = one_task.tasks[0]
     spec = _spec()
     provider = _ScriptedProvider(spec, [_failure("upstream 503", "transient"), _success(task)])
@@ -202,7 +202,7 @@ def test_runner_retries_transient_error_then_succeeds(tmp_path, sleeps):
 
 
 def test_runner_exhausts_retries_on_rate_limit(tmp_path, sleeps):
-    one_task = build_ladder_bundle([1], tasks_per_level=1)
+    one_task = build_bank({2: 1})
     spec = _spec()
     provider = _ScriptedProvider(spec, [_failure("429 usage limit", "rate_limit")])
     result = run_benchmark(
@@ -226,7 +226,7 @@ def test_runner_exhausts_retries_on_rate_limit(tmp_path, sleeps):
 
 
 def test_runner_retries_provider_exceptions(tmp_path, sleeps):
-    one_task = build_ladder_bundle([1], tasks_per_level=1)
+    one_task = build_bank({2: 1})
     task = one_task.tasks[0]
     spec = _spec()
     provider = _ScriptedProvider(spec, [RuntimeError("socket closed"), _success(task)])
@@ -273,7 +273,7 @@ def test_resume_retries_timeouts(tiny_dataset, fake_provider_factory, tmp_path):
     spec = ModelSpec(key="fake-model", name="Fake Model", lab="Test", provider="fake", model="fake")
     out = tmp_path / "resume-timeout"
     out.mkdir()
-    one_task = build_ladder_bundle([1], tasks_per_level=1)
+    one_task = build_bank({2: 1})
     task = one_task.tasks[0]
     timed_out = Prediction(
         task_id=task.task_id,
@@ -303,7 +303,7 @@ def test_resume_retries_timeouts(tiny_dataset, fake_provider_factory, tmp_path):
 
 
 def test_budget_stops_on_equality_and_includes_paid_retries_on_resume(tmp_path, sleeps):
-    bundle = build_ladder_bundle([1], tasks_per_level=3)
+    bundle = build_bank({2: 3})
     spec = _spec()
     error = _failure("upstream 503", "transient")
     error.cost_usd = 0.25
@@ -340,7 +340,7 @@ def test_budget_stops_on_equality_and_includes_paid_retries_on_resume(tmp_path, 
 def test_budget_counts_failed_attempts_and_stops_when_price_is_unknown(tmp_path, sleeps):
     from equationbench.types import Completion
 
-    bundle = build_ladder_bundle([1], tasks_per_level=3)
+    bundle = build_bank({2: 3})
     spec = _spec()
     error = _failure("upstream 503", "transient")
     error.usage = {"cost": {"total": 0.1}}
@@ -366,7 +366,7 @@ def test_budget_counts_failed_attempts_and_stops_when_price_is_unknown(tmp_path,
 
 def test_resume_rejects_different_effort_or_bank_before_modifying_files(tmp_path):
     spec = _spec()
-    bank = build_ladder_bundle([1], tasks_per_level=1)
+    bank = build_bank({2: 1})
     provider = _ScriptedProvider(spec, [_success(bank.tasks[0])])
     config = RunConfig(model=spec, dataset=bank, out_dir=tmp_path, provider=provider)
     original = run_benchmark(config)
@@ -375,7 +375,7 @@ def test_resume_rejects_different_effort_or_bank_before_modifying_files(tmp_path
     with pytest.raises(ValueError, match="effort"):
         run_benchmark(config)
     config.thinking = None
-    config.dataset = build_ladder_bundle([1, 2], tasks_per_level=1)
+    config.dataset = build_bank({2: 1, 3: 1})
     with pytest.raises(ValueError, match="bank"):
         run_benchmark(config)
     assert provider.calls == 1
@@ -386,8 +386,8 @@ def test_extension_only_calls_new_tasks_and_verifies_bank(tmp_path):
     from dataclasses import replace
 
     spec = _spec()
-    bundle = build_ladder_bundle([4], tasks_per_level=1)
-    bigger = build_ladder_bundle([1, 2, 3, 4], tasks_per_level=1)
+    bundle = build_bank({5: 1})
+    bigger = build_bank({2: 1, 3: 1, 4: 1, 5: 1})
     provider = _ScriptedProvider(spec, [_success(bundle.tasks[0])])
     config = RunConfig(model=spec, dataset=bundle, out_dir=tmp_path, provider=provider)
     original = run_benchmark(config)
@@ -430,9 +430,7 @@ def test_active_directory_prevents_duplicate_calls(tmp_path, tiny_dataset):
 @pytest.mark.parametrize("stop", ["length", "max_tokens", "MAX_TOKENS", "max_output_tokens"])
 @pytest.mark.parametrize("empty", [True, False])
 def test_output_limit_is_always_a_cached_wrong_answer(tmp_path, sleeps, stop, empty):
-    from equationbench.ladder_run import area_from_predictions
-
-    dataset = build_ladder_bundle([1], tasks_per_level=1)
+    dataset = build_bank({2: 1})
     completion = _failure("empty", "empty") if empty else _success(dataset.tasks[0])
     completion.stop_reason = stop
     provider = _ScriptedProvider(_spec(), [completion])
@@ -444,15 +442,12 @@ def test_output_limit_is_always_a_cached_wrong_answer(tmp_path, sleeps, stop, em
     assert result.summary.correct == 0
     assert result.predictions[0].raw_response == completion.text
     assert not result.predictions[0].is_infra
-    assert (
-        area_from_predictions(result.predictions, dataset.tasks, bootstrap_replicates=0).score == 1
-    )
     assert run_benchmark(config).summary.output_capped == 1
     assert provider.calls == 1 and not sleeps
 
 
 def test_last_bill_does_not_invalidate_a_fully_answered_bank(tmp_path):
-    bank = build_ladder_bundle([1], tasks_per_level=1)
+    bank = build_bank({2: 1})
     provider = _ScriptedProvider(_spec(), [_success(bank.tasks[0])])
     result = run_benchmark(
         RunConfig(
@@ -475,7 +470,7 @@ def test_full_disk_stops_new_calls_and_preserves_last_checkpoint(tmp_path, monke
 
     from equationbench.runner import load_predictions
 
-    bank = build_ladder_bundle([1], tasks_per_level=5)
+    bank = build_bank({2: 5})
     provider = _ScriptedProvider(_spec(), [_success(task) for task in bank.tasks])
     config = RunConfig(
         model=_spec(), dataset=bank, out_dir=tmp_path, provider=provider, concurrency=1
@@ -498,3 +493,83 @@ def test_full_disk_stops_new_calls_and_preserves_last_checkpoint(tmp_path, monke
     resumed = run_benchmark(config)
     assert config.provider.calls == 4
     assert resumed.summary.correct == 5 and resumed.status == "complete"
+
+
+@pytest.mark.parametrize(("tokens", "credit"), [(8191, True), (8192, True), (8193, False)])
+def test_scoring_budget_includes_reasoning_and_keeps_usage(tmp_path, tokens, credit):
+    bank = build_bank({4: 1})
+    ok = _success(bank.tasks[0])
+    ok.usage.update(output=tokens, reasoning=tokens - 12, totalTokens=tokens + 10)
+    provider = _ScriptedProvider(_spec(), [ok])
+    config = RunConfig(model=_spec(), dataset=bank, out_dir=tmp_path, provider=provider)
+    for _ in range(2):
+        result = run_benchmark(config)
+        assert result.predictions[0].correct == credit
+        assert result.summary.output_capped == int(not credit)
+        assert result.summary.output_tokens == tokens
+        assert result.summary.total_tokens == tokens + 10
+        assert result.summary.total_cost_usd == 0.0001
+    assert provider.calls == 1
+
+
+def test_answer_space_scales_past_the_base_allowance():
+    from equationbench import output_limit
+    from equationbench.types import Prediction
+
+    assert output_limit(1024) == 8192 and output_limit(1025) == 8200
+    p = Prediction(
+        "t",
+        "m",
+        "[]",
+        "[]",
+        True,
+        "correct",
+        usage={"output": 9000},
+        output_budget=output_limit(2000),
+    )
+    assert Prediction.from_dict(p.to_dict()).correct
+
+
+def test_missing_meter_prevents_valid_answer(tmp_path):
+    bank = build_bank({4: 1})
+    ok = _success(bank.tasks[0])
+    ok.usage.pop("output")
+    provider = _ScriptedProvider(_spec(), [ok])
+    result = run_benchmark(
+        RunConfig(model=_spec(), dataset=bank, out_dir=tmp_path, provider=provider)
+    )
+    assert result.status == "incomplete"
+    assert result.predictions[0].is_infra
+    assert provider.calls == 1
+
+
+def test_private_adapter_headers_are_not_receipt_fields(tmp_path):
+    from dataclasses import replace
+
+    bank = build_bank({4: 1})
+    spec = replace(_spec(), extra={"headers": {"Authorization": "private-header"}})
+    provider = _ScriptedProvider(spec, [_success(bank.tasks[0])])
+    config = RunConfig(model=spec, dataset=bank, out_dir=tmp_path, provider=provider)
+    run_benchmark(config)
+    assert "private-header" not in (tmp_path / "run.json").read_text()
+    run_benchmark(config)
+    config.model = replace(spec, extra={"headers": {"Authorization": "new-value"}})
+    with pytest.raises(ValueError):
+        run_benchmark(config)
+    assert provider.calls == 1
+
+
+def test_reported_retry_tokens_are_counted_without_changing_grade(tmp_path, sleeps):
+    bank = build_bank({4: 1})
+    error = _failure("transient", "transient")
+    error.usage = {"input": 100, "output": 8191, "totalTokens": 8291}
+    ok = _success(bank.tasks[0])
+    ok.usage["totalTokens"] = 15
+    provider = _ScriptedProvider(_spec(), [error, ok])
+    config = RunConfig(model=_spec(), dataset=bank, out_dir=tmp_path, provider=provider)
+    for _ in range(2):
+        result = run_benchmark(config)
+        assert result.summary.total_tokens == 8306
+        assert result.summary.output_tokens == 8196
+        assert result.summary.output_capped == 0 and result.predictions[0].correct
+    assert provider.calls == 2

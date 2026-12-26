@@ -1,4 +1,4 @@
-"""Exercise the static page's real renderer with the generated v3 payload."""
+"""Exercise the static page's real renderer with the verified v4 receipts."""
 
 from __future__ import annotations
 
@@ -13,10 +13,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node is optional for site smoke tests")
-def test_page_renders_area_scores_bounds_and_both_charts():
+def test_page_renders_scores_bounds_and_both_charts(tmp_path, threshold_provider, test_model):
+    from dataclasses import replace
+
+    from equationbench.leaderboard import build_payload
+    from equationbench.survey import search
+
     html = (ROOT / "docs/index.html").read_text()
     script = html.split("<script>", 1)[1].split("</script>", 1)[0]
-    payload = json.loads((ROOT / "data/leaderboard.json").read_text())
+    base = tmp_path / "runs/v4"
+    for i, (effort, limit) in enumerate([("high", 40), ("low", 4)]):
+        spec = replace(test_model, thinking=effort, name="Model <example>")
+        search(spec, base / f"row-{i}", provider=threshold_provider(spec), max_tasks=limit)
+    payload = build_payload(tmp_path)
     harness = """
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
@@ -34,9 +43,14 @@ process.stdin.on("end", async () => {
   // Flush the fetch -> json -> render promise chain.
   await new Promise(resolve => setImmediate(resolve));
   const board = nodes.get("board").outerHTML;
-  assert.ok(board.includes("EQB (95% CI)"));
-  assert.ok(board.includes("bounds"));
-  assert.ok(board.includes("9.58"));
+  assert.ok(board.includes("EQB (one flip)"));
+  assert.ok(board.includes("≤7"));
+  assert.ok(board.includes("5 <span"));
+  assert.ok(board.includes("Model &lt;example&gt;") && !board.includes("Model <example>"));
+  assert.equal(context.boundsLabel([10, null]), "≥10");
+  assert.equal(context.boundsLabel([10, 12]), "10–12");
+  assert.equal(context.boundsLabel([null, null]), "—");
+  assert.equal(context.scoreCell({...payload.rows[0], rankable:false}), "5†");
   assert.ok(!board.includes("EQB-C") && !board.includes("EQB-L"));
   assert.equal((board.match(/<tbody>/g) || []).length, 1);
   assert.equal((board.match(/<tr>/g) || []).length, payload.rows.length + 1);
@@ -51,7 +65,7 @@ process.stdin.on("end", async () => {
   }
   assert.equal(context.shortName("GPT-6.2 Sol (Codex)"), "6.2 Sol Codex");
   assert.notEqual(context.shortName("GPT-6.1 Sol (Codex)"), context.shortName("GPT-6.2 Sol (Codex)"));
-  assert.ok(board.includes("Same 40 tasks"));
+  assert.ok(board.includes("Pass chance 100.0% at 5, 0.0% at 6"));
   assert.ok(board.includes(payload.rows[0].run_dir));
   assert.ok(board.includes("<th>Note</th>") && board.includes("<th>Effort</th>"));
   assert.equal((board.match(/<th[ >]/g) || []).length, 9);
@@ -61,8 +75,13 @@ process.stdin.on("end", async () => {
   const freeChart = nodes.get("chart-cost").innerHTML;
   assert.ok(freeChart.includes("$0") && freeChart.includes("<circle"));
   assert.ok(!freeChart.includes("NaN") && !freeChart.includes("Infinity"));
-  assert.ok(nodes.get("meta").textContent.includes("scoring v3.1"));
-  assert.ok(nodes.get("meta").textContent.includes("horizon L11"));
+  assert.ok(nodes.get("meta").textContent.includes("scoring v4.0"));
+  assert.ok(nodes.get("meta").textContent.includes("8,192"));
+  context.render({...payload, rows:[{...free, score:1543}]});
+  assert.ok(nodes.get("chart-cost").innerHTML.includes("1543"));
+  assert.ok(nodes.get("chart-cost").innerHTML.length < 20000);
+  context.render({...payload, rows:[], generated_at:null});
+  assert.ok(nodes.get("chart-cost").textContent.includes("No confirmed scores"));
 });
 """
     result = subprocess.run(

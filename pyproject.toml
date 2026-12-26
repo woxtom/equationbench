@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "equationbench"
-version = "2.0.0"
-description = "Exact linear-system benchmark with an open-ended ladder and integrated success scoring."
+version = "4.0.0"
+description = "Exact linear-system benchmark with adaptive matrix capacity scoring."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
