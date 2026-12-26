@@ -1,6 +1,6 @@
 {
   "scoring_version": "4.0",
-  "generated_at": "2026-12-26T12:03:33+00:00",
+  "generated_at": "2026-12-26T12:40:20+00:00",
   "season_seed": 20261226,
   "protocol": {
     "output_tokens": 8192,
@@ -11,7 +11,7 @@
     "threshold": 0.5,
     "challenge": "p(floor(4n/5))^3 * (1 - (1 - p(n))^3)"
   },
-  "ranked_count": 4,
+  "ranked_count": 9,
   "rows": [
     {
       "model": {
@@ -262,6 +262,220 @@
     },
     {
       "model": {
+        "key": "deepseek-v4-1-flash-opencode-go",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "lab": "DeepSeek",
+        "model": "deepseek-v4.1-flash",
+        "provider": "opencode-go"
+      },
+      "effort": "high",
+      "effort_verified": true,
+      "finished_at": "2026-12-26T12:30:03+00:00",
+      "seed": 20261226,
+      "status": "complete",
+      "score": 6,
+      "score_bounds": [
+        6,
+        6
+      ],
+      "sensitivity": [
+        5,
+        6
+      ],
+      "confirmed": true,
+      "rankable": true,
+      "short_note": "Pass chance 70.4% at 6, 0.0% at 7 · 12 capped (12 exact)",
+      "correct": 16,
+      "valid": 28,
+      "n_tasks": 28,
+      "coverage": 1.0,
+      "output_capped": 12,
+      "capped_exact": 12,
+      "input_tokens": 13814,
+      "output_tokens": 274326,
+      "reasoning_tokens": 273654,
+      "total_tokens": 288140,
+      "cost_usd": 0.1666677,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": false,
+      "by_size": {
+        "3": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "4": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "5": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "6": {
+          "correct": 2,
+          "valid": 6,
+          "fitted": 0.3333333333333333
+        },
+        "7": {
+          "correct": 0,
+          "valid": 6,
+          "fitted": 0.0
+        },
+        "8": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        }
+      },
+      "challenges": {
+        "4": 1.0,
+        "5": 1.0,
+        "6": 0.7037037037037036,
+        "7": 0.0,
+        "8": 0.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "3": 2,
+          "4": 2
+        },
+        {
+          "5": 2
+        },
+        {
+          "4": 4,
+          "5": 4,
+          "6": 4
+        },
+        {
+          "7": 2
+        },
+        {
+          "7": 4
+        }
+      ],
+      "next_batch": {},
+      "dataset_sha256": "9e9ae70048a217b41a9dc331977dd35386e3066025170f05e6fd9401865eeb3f",
+      "run_dir": "runs/v4/deepseek-v4-1-flash-opencode-go-high",
+      "rank": 3
+    },
+    {
+      "model": {
+        "key": "deepseek-v4-1-flash-opencode-go",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "lab": "DeepSeek",
+        "model": "deepseek-v4.1-flash",
+        "provider": "opencode-go"
+      },
+      "effort": "low",
+      "effort_verified": true,
+      "finished_at": "2026-12-26T12:30:49+00:00",
+      "seed": 20261226,
+      "status": "complete",
+      "score": 6,
+      "score_bounds": [
+        6,
+        6
+      ],
+      "sensitivity": [
+        5,
+        6
+      ],
+      "confirmed": true,
+      "rankable": true,
+      "short_note": "Pass chance 70.4% at 6, 0.0% at 7 · 12 capped (12 exact)",
+      "correct": 16,
+      "valid": 28,
+      "n_tasks": 28,
+      "coverage": 1.0,
+      "output_capped": 12,
+      "capped_exact": 12,
+      "input_tokens": 13812,
+      "output_tokens": 249598,
+      "reasoning_tokens": 248822,
+      "total_tokens": 263410,
+      "cost_usd": 0.15183059999999998,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": false,
+      "by_size": {
+        "3": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "4": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "5": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "6": {
+          "correct": 2,
+          "valid": 6,
+          "fitted": 0.3333333333333333
+        },
+        "7": {
+          "correct": 0,
+          "valid": 6,
+          "fitted": 0.0
+        },
+        "8": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        }
+      },
+      "challenges": {
+        "4": 1.0,
+        "5": 1.0,
+        "6": 0.7037037037037036,
+        "7": 0.0,
+        "8": 0.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "3": 2,
+          "4": 2
+        },
+        {
+          "5": 2
+        },
+        {
+          "4": 4,
+          "5": 4,
+          "6": 4
+        },
+        {
+          "7": 2
+        },
+        {
+          "7": 4
+        }
+      ],
+      "next_batch": {},
+      "dataset_sha256": "9e9ae70048a217b41a9dc331977dd35386e3066025170f05e6fd9401865eeb3f",
+      "run_dir": "runs/v4/deepseek-v4-1-flash-opencode-go-low",
+      "rank": 3
+    },
+    {
+      "model": {
         "key": "hy4-flash",
         "name": "Hy4 Flash",
         "lab": "Tencent",
@@ -369,6 +583,208 @@
     },
     {
       "model": {
+        "key": "kimi-k3-2-flash",
+        "name": "Kimi K3.2 Flash",
+        "lab": "Moonshot AI",
+        "model": "kimi-k3.2-flash",
+        "provider": "opencode-go"
+      },
+      "effort": "high",
+      "effort_verified": true,
+      "finished_at": "2026-12-26T12:30:51+00:00",
+      "seed": 20261226,
+      "status": "complete",
+      "score": 6,
+      "score_bounds": [
+        6,
+        6
+      ],
+      "sensitivity": [
+        6,
+        6
+      ],
+      "confirmed": true,
+      "rankable": true,
+      "short_note": "Pass chance 87.5% at 6, 0.0% at 7 · 12 capped (12 exact)",
+      "correct": 16,
+      "valid": 28,
+      "n_tasks": 28,
+      "coverage": 1.0,
+      "output_capped": 12,
+      "capped_exact": 12,
+      "input_tokens": 3329,
+      "output_tokens": 302217,
+      "reasoning_tokens": 300984,
+      "total_tokens": 317831,
+      "cost_usd": 0.366742488,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": false,
+      "by_size": {
+        "3": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "4": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "5": {
+          "correct": 5,
+          "valid": 6,
+          "fitted": 0.8333333333333334
+        },
+        "6": {
+          "correct": 3,
+          "valid": 6,
+          "fitted": 0.5
+        },
+        "7": {
+          "correct": 0,
+          "valid": 6,
+          "fitted": 0.0
+        },
+        "8": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        }
+      },
+      "challenges": {
+        "4": 1.0,
+        "5": 0.9953703703703703,
+        "6": 0.875,
+        "7": 0.0,
+        "8": 0.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "3": 2,
+          "4": 2
+        },
+        {
+          "5": 2
+        },
+        {
+          "4": 4,
+          "5": 4,
+          "6": 4
+        },
+        {
+          "7": 2
+        },
+        {
+          "7": 4
+        }
+      ],
+      "next_batch": {},
+      "dataset_sha256": "9e9ae70048a217b41a9dc331977dd35386e3066025170f05e6fd9401865eeb3f",
+      "run_dir": "runs/v4/kimi-k3-2-flash-high",
+      "rank": 3
+    },
+    {
+      "model": {
+        "key": "deepseek-v4-1-flash-opencode-go",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "lab": "DeepSeek",
+        "model": "deepseek-v4.1-flash",
+        "provider": "opencode-go"
+      },
+      "effort": "max",
+      "effort_verified": true,
+      "finished_at": "2026-12-26T12:28:03+00:00",
+      "seed": 20261226,
+      "status": "complete",
+      "score": 5,
+      "score_bounds": [
+        5,
+        5
+      ],
+      "sensitivity": [
+        5,
+        5
+      ],
+      "confirmed": true,
+      "rankable": true,
+      "short_note": "Pass chance 99.5% at 5, 0.0% at 6 · 9 capped (9 exact)",
+      "correct": 13,
+      "valid": 22,
+      "n_tasks": 22,
+      "coverage": 1.0,
+      "output_capped": 9,
+      "capped_exact": 9,
+      "input_tokens": 10327,
+      "output_tokens": 170640,
+      "reasoning_tokens": 169920,
+      "total_tokens": 180967,
+      "cost_usd": 0.10393305,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": false,
+      "by_size": {
+        "3": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "4": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "5": {
+          "correct": 5,
+          "valid": 6,
+          "fitted": 0.8333333333333334
+        },
+        "6": {
+          "correct": 0,
+          "valid": 6,
+          "fitted": 0.0
+        },
+        "8": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        }
+      },
+      "challenges": {
+        "4": 1.0,
+        "5": 0.9953703703703703,
+        "6": 0.0,
+        "8": 0.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "3": 2,
+          "4": 2
+        },
+        {
+          "5": 2
+        },
+        {
+          "4": 4,
+          "5": 4,
+          "6": 4
+        }
+      ],
+      "next_batch": {},
+      "dataset_sha256": "b35d653ba1feb8f5b53e1620fc06664b0b0026e86fcfb1ab5e4f7dd56c423e7f",
+      "run_dir": "runs/v4/deepseek-v4-1-flash-opencode-go",
+      "rank": 7
+    },
+    {
+      "model": {
         "key": "hy4-flash",
         "name": "Hy4 Flash",
         "lab": "Tencent",
@@ -460,7 +876,199 @@
       "next_batch": {},
       "dataset_sha256": "b35d653ba1feb8f5b53e1620fc06664b0b0026e86fcfb1ab5e4f7dd56c423e7f",
       "run_dir": "runs/v4/hy4-flash",
-      "rank": 4
+      "rank": 7
+    },
+    {
+      "model": {
+        "key": "kimi-k3-2-flash",
+        "name": "Kimi K3.2 Flash",
+        "lab": "Moonshot AI",
+        "model": "kimi-k3.2-flash",
+        "provider": "opencode-go"
+      },
+      "effort": "low",
+      "effort_verified": true,
+      "finished_at": "2026-12-26T12:36:11+00:00",
+      "seed": 20261226,
+      "status": "complete",
+      "score": 4,
+      "score_bounds": [
+        4,
+        4
+      ],
+      "sensitivity": [
+        4,
+        4
+      ],
+      "confirmed": true,
+      "rankable": true,
+      "short_note": "Pass chance 96.3% at 4, 20.9% at 5 · 9 capped (3 exact)",
+      "correct": 14,
+      "valid": 26,
+      "n_tasks": 26,
+      "coverage": 1.0,
+      "output_capped": 9,
+      "capped_exact": 3,
+      "input_tokens": 3274,
+      "output_tokens": 370434,
+      "reasoning_tokens": 369479,
+      "total_tokens": 383946,
+      "cost_usd": 0.447671232,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": false,
+      "by_size": {
+        "3": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "4": {
+          "correct": 4,
+          "valid": 6,
+          "fitted": 0.6666666666666666
+        },
+        "5": {
+          "correct": 2,
+          "valid": 6,
+          "fitted": 0.3333333333333333
+        },
+        "6": {
+          "correct": 2,
+          "valid": 6,
+          "fitted": 0.3333333333333333
+        },
+        "8": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        }
+      },
+      "challenges": {
+        "4": 0.9629629629629629,
+        "5": 0.2085048010973936,
+        "6": 0.2085048010973936,
+        "8": 0.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "3": 2,
+          "4": 2
+        },
+        {
+          "5": 2
+        },
+        {
+          "4": 4,
+          "5": 4,
+          "6": 4
+        },
+        {
+          "3": 4
+        }
+      ],
+      "next_batch": {},
+      "dataset_sha256": "a85eb36f1b415c4197c36a68bad80ae1134ab4365582b7c1d0cc3c60a5d2c701",
+      "run_dir": "runs/v4/kimi-k3-2-flash-low",
+      "rank": 9
+    },
+    {
+      "model": {
+        "key": "kimi-k3-2-flash",
+        "name": "Kimi K3.2 Flash",
+        "lab": "Moonshot AI",
+        "model": "kimi-k3.2-flash",
+        "provider": "opencode-go"
+      },
+      "effort": "max",
+      "effort_verified": true,
+      "finished_at": "2026-12-26T12:40:20+00:00",
+      "seed": 20261226,
+      "status": "complete",
+      "score": null,
+      "score_bounds": [
+        6,
+        7
+      ],
+      "sensitivity": null,
+      "confirmed": false,
+      "rankable": false,
+      "short_note": "Search paused · 6 capped (6 exact)",
+      "correct": 16,
+      "valid": 22,
+      "n_tasks": 22,
+      "coverage": 1.0,
+      "output_capped": 6,
+      "capped_exact": 6,
+      "input_tokens": 2532,
+      "output_tokens": 171581,
+      "reasoning_tokens": 170849,
+      "total_tokens": 183326,
+      "cost_usd": 0.208367004,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": false,
+      "by_size": {
+        "3": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "4": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "5": {
+          "correct": 6,
+          "valid": 6,
+          "fitted": 1.0
+        },
+        "6": {
+          "correct": 2,
+          "valid": 6,
+          "fitted": 0.3333333333333333
+        },
+        "8": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        }
+      },
+      "challenges": {
+        "4": 1.0,
+        "5": 1.0,
+        "6": 0.7037037037037036,
+        "8": 0.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "3": 2,
+          "4": 2
+        },
+        {
+          "5": 2
+        },
+        {
+          "4": 4,
+          "5": 4,
+          "6": 4
+        }
+      ],
+      "next_batch": {
+        "7": 2
+      },
+      "dataset_sha256": "b35d653ba1feb8f5b53e1620fc06664b0b0026e86fcfb1ab5e4f7dd56c423e7f",
+      "run_dir": "runs/v4/kimi-k3-2-flash",
+      "rank": null
     }
   ]
 }

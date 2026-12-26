@@ -1,0 +1,49 @@
+{
+  "accuracy": 0.5384615384615384,
+  "by_size": {
+    "3": {
+      "accuracy": 1.0,
+      "correct": 6,
+      "n": 6
+    },
+    "4": {
+      "accuracy": 0.6666666666666666,
+      "correct": 4,
+      "n": 6
+    },
+    "5": {
+      "accuracy": 0.3333333333333333,
+      "correct": 2,
+      "n": 6
+    },
+    "6": {
+      "accuracy": 0.3333333333333333,
+      "correct": 2,
+      "n": 6
+    },
+    "8": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "n": 2
+    }
+  },
+  "completion_rate": 1.0,
+  "correct": 14,
+  "cost_known": true,
+  "input_tokens": 3274,
+  "median_latency_ms": 17648,
+  "missing": 0,
+  "n": 26,
+  "output_capped": 9,
+  "output_tokens": 370434,
+  "p95_latency_ms": 476789,
+  "reasoning_tokens": 369479,
+  "scoring_version": "4.0",
+  "status_counts": {
+    "correct": 14,
+    "unparseable": 2,
+    "wrong": 10
+  },
+  "total_cost_usd": 0.447671232,
+  "total_tokens": 383946
+}

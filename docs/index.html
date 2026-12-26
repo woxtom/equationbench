@@ -169,7 +169,7 @@ function costCell(r) {
 function shortName(name) {
   const n = String(name || "");
   if (n.endsWith(" (Codex)")) return n.replace(/^GPT-/, "").replace(" (Codex)", " Codex");
-  if (/^DeepSeek/i.test(n)) return /1214/.test(n) ? "DeepSeek 1214" : "DeepSeek";
+  if (/^DeepSeek/i.test(n)) return n.replace(/ 1214\b/, "");
   if (/^GLM/i.test(n)) return /Flash/.test(n) ? "GLM Flash" : "GLM";
   return n.replace(/^GPT-[\d.]+\s*/, "");
 }

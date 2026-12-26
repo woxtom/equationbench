@@ -13,8 +13,14 @@ How large a dense linear system can a language model solve exactly within an out
 |--:|:------|:------|:-------|----:|:--------:|-------:|-------:|-----:|
 | 1 | [GPT-6.2 Sol (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/v4/openai-gpt-6-2-sol-codex) | openai-codex | high | 14 | ≥12 | 22/32 | 225,572 | ≈$1.978 |
 | 2 | [GPT-6.2 Sol (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/v4/openai-gpt-6-2-sol-codex-low) | openai-codex | low | 13 | ≥13 | 25/34 | 213,341 | ≈$1.864 |
+| 3 | [DeepSeek V4.1 Flash 1214](https://github.com/woxtom/equationbench/tree/main/runs/v4/deepseek-v4-1-flash-opencode-go-high) | opencode-go | high | 6 | 5–6 | 16/28 | 288,140 | ≈$0.167 |
+| 3 | [DeepSeek V4.1 Flash 1214](https://github.com/woxtom/equationbench/tree/main/runs/v4/deepseek-v4-1-flash-opencode-go-low) | opencode-go | low | 6 | 5–6 | 16/28 | 263,410 | ≈$0.152 |
 | 3 | [Hy4 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/hy4-flash-off) | opencode-go | off | 6 | 5–6 | 15/28 | 440,615 | ≈$0.121 |
-| 4 | [Hy4 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/hy4-flash) | opencode-go | high | 5 | 5–7 | 14/22 | 295,347 | ≈$0.081 |
+| 3 | [Kimi K3.2 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/kimi-k3-2-flash-high) | opencode-go | high | 6 | 6 | 16/28 | 317,831 | ≈$0.367 |
+| 7 | [DeepSeek V4.1 Flash 1214](https://github.com/woxtom/equationbench/tree/main/runs/v4/deepseek-v4-1-flash-opencode-go) | opencode-go | max | 5 | 5 | 13/22 | 180,967 | ≈$0.104 |
+| 7 | [Hy4 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/hy4-flash) | opencode-go | high | 5 | 5–7 | 14/22 | 295,347 | ≈$0.081 |
+| 9 | [Kimi K3.2 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/kimi-k3-2-flash-low) | opencode-go | low | 4 | 4 | 14/26 | 383,946 | ≈$0.448 |
+| — | [Kimi K3.2 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/kimi-k3-2-flash) | opencode-go | max | 6–7 | — | 16/22 | 183,326 | ≈$0.208 |
 <!-- leaderboard:end -->
 
 One flip shows the range of estimates if a single result changes on the same tasks. A dagger marks a tentative point. Inequalities and ranges in the EQB column are unranked. Solved counts exact answers within budget over all scheduled tasks. [Results by size](docs/leaderboard.md) also shows how many capped responses contained the exact vector. Adaptive runs visit different sizes, so the fraction solved is unsuitable for comparing models.

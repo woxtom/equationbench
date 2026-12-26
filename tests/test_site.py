@@ -64,6 +64,7 @@ process.stdin.on("end", async () => {
     assert.equal((chart.match(/<circle/g) || []).length, expected);
   }
   assert.equal(context.shortName("GPT-6.2 Sol (Codex)"), "6.2 Sol Codex");
+  assert.equal(context.shortName("DeepSeek V4.1 Flash 1214"), "DeepSeek V4.1 Flash");
   assert.notEqual(context.shortName("GPT-6.1 Sol (Codex)"), context.shortName("GPT-6.2 Sol (Codex)"));
   assert.ok(board.includes("Pass chance 100.0% at 5, 0.0% at 6"));
   assert.ok(board.includes(payload.rows[0].run_dir));

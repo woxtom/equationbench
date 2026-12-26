@@ -1,0 +1,95 @@
+{
+  "aborted_reason": null,
+  "actual_thinking_levels": {
+    "max": 22
+  },
+  "benchmark": "EquationBench",
+  "config": {
+    "concurrency": 2,
+    "max_cost": 0.24,
+    "notes": "",
+    "retries": 0,
+    "system_prompt": "You are solving EquationBench, a closed-book benchmark of exactly verifiable\nmathematical problems. Tools, code execution, and external resources are not\navailable. Work exactly: do not round, approximate, or guess.\n\nYour response may contain reasoning. It must end with a single JSON object\ncontaining the final answer. Do not put anything after that JSON object. The\nanswer must be exact; the benchmark parses and compares it symbolically or as\nan exact integer/rational.",
+    "thinking_requested": "max",
+    "timeout": 1200.0
+  },
+  "dataset": {
+    "dataset_sha256": "b35d653ba1feb8f5b53e1620fc06664b0b0026e86fcfb1ab5e4f7dd56c423e7f",
+    "manifest": {
+      "dataset_sha256": "b35d653ba1feb8f5b53e1620fc06664b0b0026e86fcfb1ab5e4f7dd56c423e7f",
+      "name": "capacity",
+      "output_budget": 8192,
+      "seed": 20261226,
+      "sizes": {
+        "3": 2,
+        "4": 6,
+        "5": 6,
+        "6": 6,
+        "8": 2
+      },
+      "version": "v4"
+    },
+    "name": "capacity",
+    "path": "generated",
+    "selected_tasks": [
+      "cd8f2bf7cb6682c5",
+      "2a8369d8435964e4",
+      "220368373f4b832d",
+      "b2e46782c6c5383e",
+      "f4509588131ddc99",
+      "2e71354919a68d7e",
+      "34455aecafe7fb9b",
+      "76782a4af6bf69de",
+      "3e9124fb7653ab71",
+      "1b813d0be4db78bc",
+      "b161c6d89c37be71",
+      "a4ee706496b1ed07",
+      "9d52bc9d6ff25fc9",
+      "d3c643f366dabd2e",
+      "620193b82c2f6c79",
+      "59f11620d4c1de1a",
+      "fbb30b5d8e733af4",
+      "25434585c8c8a4b9",
+      "5ee71f5b4ea7cd22",
+      "05908feaf77bb41b",
+      "3efafad38f175c9f",
+      "54069486ff8db50d"
+    ]
+  },
+  "dataset_version": "v4",
+  "environment": {
+    "git_revision": "v3.1-linear-1-gdb17b47e32ab98df96e0504fa827f7ad6449b05d-dirty",
+    "platform": "Linux-7.3.10-arch1-1-x86_64-with-glibc2.44",
+    "python": "3.12.13"
+  },
+  "finished_at": "2026-12-26T12:40:20+00:00",
+  "generator_version": "4.0.0",
+  "model": {
+    "api_key_env": null,
+    "base_url": null,
+    "color": "#f472b6",
+    "division": "standard",
+    "enabled": true,
+    "extra": {},
+    "key": "kimi-k3-2-flash",
+    "lab": "Moonshot AI",
+    "max_output_tokens": null,
+    "model": "kimi-k3.2-flash",
+    "name": "Kimi K3.2 Flash",
+    "notes": "",
+    "price_input": null,
+    "price_output": null,
+    "provider": "opencode-go",
+    "provider_kind": "pi",
+    "thinking": "max"
+  },
+  "n_existing_at_start": 10,
+  "n_predictions": 22,
+  "n_selected": 22,
+  "prompt_fingerprint": "a00a9e3f7543ce3ea1fe1922a4335de63444f7d53aee946756c57db13914f8bd",
+  "prompt_version": "1.0",
+  "run_id": "20261226T122938Z-kimi-k3-2-flash-a032ed50",
+  "started_at": "2026-12-26T12:29:38+00:00",
+  "status": "complete",
+  "system_prompt_sha256": "cc2c4ac01001bcc14d3e5167c7a5f46fdc4f3a00ac5db0708968b48952d807bb"
+}
