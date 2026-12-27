@@ -62,7 +62,9 @@ def test_timeout_does_not_drive_search(tmp_path, threshold_provider, test_model)
     fake.fail.clear()
     search(test_model, tmp_path, provider=fake)
     assert len(fake.calls) == 23 and len(set(fake.calls)) == 22
-    assert read_run(tmp_path, publish=True)["score"] == 5
+    resumed = read_run(tmp_path, publish=True)
+    assert resumed["score"] == 5
+    assert resumed["cost_known"] and resumed["cost_partial"]
 
 
 def test_all_failure_run_has_no_fake_floor_score(tmp_path, test_model, threshold_provider):
@@ -134,3 +136,28 @@ def test_exact_over_budget_is_diagnostic_only(tmp_path, test_model, threshold_pr
     assert row["valid"] == row["capped_exact"] == row["output_capped"] == 4
     assert row["correct"] == 0 and row["score_bounds"] == [None, 7]
     assert row["next_batch"] == {3: 2, 4: 2}
+
+
+@pytest.mark.parametrize("missing_label", [True, False])
+def test_effort_is_verified_only_on_valid_trials(
+    tmp_path, test_model, threshold_provider, missing_label
+):
+    fake = threshold_provider(test_model)
+    failed, good = build_bank({6: 2}).tasks
+    fake.fail.add(failed.task_id)
+    complete = fake.complete
+
+    def labeled(system, prompt, timeout):
+        response = complete(system, prompt, timeout)
+        if prompt == failed.prompt:
+            response.model_info["thinkingLevel"] = test_model.thinking
+        elif prompt == good.prompt and missing_label:
+            response.model_info.pop("thinkingLevel")
+        return response
+
+    fake.complete = labeled
+    search(test_model, tmp_path, provider=fake)
+    row = read_run(tmp_path, publish=True)
+    assert row["coverage"] == 0.75
+    assert row["effort_verified"] is (not missing_label)
+    assert not row["rankable"]

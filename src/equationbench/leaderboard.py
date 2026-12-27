@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import OUTPUT_BUDGET, SCORING_VERSION, TOKENS_PER_VARIABLE
+from .astra import comparison
 from .capacity import CONFIRM, PROBE, START, THRESHOLD
 from .dataset import DEFAULT_SEED
 from .receipt import read_run
@@ -104,6 +105,7 @@ def build_payload(root: Path) -> dict:
         },
         "ranked_count": sum(r["rankable"] for r in rows),
         "rows": rank_rows(rows),
+        "astra": comparison(root, rows),
     }
 
 

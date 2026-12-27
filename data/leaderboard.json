@@ -1,6 +1,6 @@
 {
   "scoring_version": "4.0",
-  "generated_at": "2026-12-26T12:40:20+00:00",
+  "generated_at": "2026-12-27T06:14:42+00:00",
   "season_seed": 20261226,
   "protocol": {
     "output_tokens": 8192,
@@ -978,6 +978,308 @@
     },
     {
       "model": {
+        "key": "openai-gpt-6-astra-codex",
+        "name": "GPT-6 Astra (Codex)",
+        "lab": "OpenAI",
+        "model": "gpt-6-astra",
+        "provider": "openai-codex"
+      },
+      "effort": "high",
+      "effort_verified": true,
+      "finished_at": "2026-12-27T06:02:35+00:00",
+      "seed": 20261226,
+      "status": "complete",
+      "score": 11,
+      "score_bounds": [
+        11,
+        11
+      ],
+      "sensitivity": [
+        10,
+        15
+      ],
+      "confirmed": false,
+      "rankable": false,
+      "short_note": "Awaiting confirmation · 5 capped (5 exact)",
+      "correct": 9,
+      "valid": 14,
+      "n_tasks": 14,
+      "coverage": 1.0,
+      "output_capped": 5,
+      "capped_exact": 5,
+      "input_tokens": 12245,
+      "output_tokens": 98861,
+      "reasoning_tokens": 98331,
+      "total_tokens": 111106,
+      "cost_usd": 5.0655,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": false,
+      "by_size": {
+        "6": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "8": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "9": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "10": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "11": {
+          "correct": 1,
+          "valid": 2,
+          "fitted": 0.5
+        },
+        "12": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        },
+        "16": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        }
+      },
+      "challenges": {
+        "8": 1.0,
+        "10": 1.0,
+        "11": 0.875,
+        "12": 0.0,
+        "16": 0.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "12": 2,
+          "16": 2
+        },
+        {
+          "9": 2
+        },
+        {
+          "10": 2
+        },
+        {
+          "11": 2
+        }
+      ],
+      "next_batch": {
+        "8": 4,
+        "9": 4,
+        "11": 4,
+        "12": 4
+      },
+      "dataset_sha256": "d07261f4ab9c43803272c705bf592f7d0832a40d1069fb6eec837075479a43a9",
+      "run_dir": "runs/v4/openai-gpt-6-astra-codex",
+      "rank": null
+    },
+    {
+      "model": {
+        "key": "openai-gpt-6-2-astra-codex",
+        "name": "GPT-6.2 Astra (Codex)",
+        "lab": "OpenAI",
+        "model": "gpt-6.2-astra",
+        "provider": "openai-codex"
+      },
+      "effort": "high",
+      "effort_verified": true,
+      "finished_at": "2026-12-27T05:47:13+00:00",
+      "seed": 20261226,
+      "status": "complete",
+      "score": null,
+      "score_bounds": [
+        16,
+        null
+      ],
+      "sensitivity": null,
+      "confirmed": false,
+      "rankable": false,
+      "short_note": "Search paused",
+      "correct": 8,
+      "valid": 8,
+      "n_tasks": 8,
+      "coverage": 1.0,
+      "output_capped": 0,
+      "capped_exact": 0,
+      "input_tokens": 7425,
+      "output_tokens": 25554,
+      "reasoning_tokens": 25310,
+      "total_tokens": 32979,
+      "cost_usd": 1.0815599999999999,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": false,
+      "by_size": {
+        "6": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "8": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "12": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "16": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        }
+      },
+      "challenges": {
+        "8": 1.0,
+        "16": 1.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "12": 2,
+          "16": 2
+        }
+      ],
+      "next_batch": {
+        "25": 2,
+        "32": 2
+      },
+      "dataset_sha256": "92def00cb0308b59634ac0c97e4a782f312fc63fbff4542cb1a06d691c4c9218",
+      "run_dir": "runs/v4/openai-gpt-6-2-astra-codex",
+      "rank": null
+    },
+    {
+      "model": {
+        "key": "openai-gpt-6-3-astra-codex",
+        "name": "GPT-6.3 Astra (Codex)",
+        "lab": "OpenAI",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "effort": "high",
+      "effort_verified": true,
+      "finished_at": "2026-12-27T06:14:42+00:00",
+      "seed": 20261226,
+      "status": "aborted",
+      "score": null,
+      "score_bounds": [
+        16,
+        23
+      ],
+      "sensitivity": null,
+      "confirmed": false,
+      "rankable": false,
+      "short_note": "Incomplete batch · 9 capped (8 exact)",
+      "correct": 7,
+      "valid": 16,
+      "n_tasks": 18,
+      "coverage": 0.8888888888888888,
+      "output_capped": 9,
+      "capped_exact": 8,
+      "input_tokens": 35448,
+      "output_tokens": 290611,
+      "reasoning_tokens": 289873,
+      "total_tokens": 326059,
+      "cost_usd": 11.908024000000001,
+      "cost_known": true,
+      "cost_basis": "estimated",
+      "cost_partial": true,
+      "by_size": {
+        "6": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "8": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "12": {
+          "correct": 2,
+          "valid": 2,
+          "fitted": 1.0
+        },
+        "16": {
+          "correct": 1,
+          "valid": 2,
+          "fitted": 0.5
+        },
+        "19": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        },
+        "24": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        },
+        "25": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        },
+        "32": {
+          "correct": 0,
+          "valid": 2,
+          "fitted": 0.0
+        }
+      },
+      "challenges": {
+        "8": 1.0,
+        "16": 0.875,
+        "24": 0.0,
+        "32": 0.0
+      },
+      "batches": [
+        {
+          "6": 2,
+          "8": 2
+        },
+        {
+          "12": 2,
+          "16": 2
+        },
+        {
+          "25": 2,
+          "32": 2
+        },
+        {
+          "19": 2,
+          "24": 2
+        },
+        {
+          "20": 2
+        }
+      ],
+      "next_batch": null,
+      "dataset_sha256": "2ea64add8f24641acced5a8346921e1fba6a41a1c76070c1fa732b222b0aaf0e",
+      "run_dir": "runs/v4/openai-gpt-6-3-astra-codex",
+      "rank": null
+    },
+    {
+      "model": {
         "key": "kimi-k3-2-flash",
         "name": "Kimi K3.2 Flash",
         "lab": "Moonshot AI",
@@ -1070,5 +1372,283 @@
       "run_dir": "runs/v4/kimi-k3-2-flash",
       "rank": null
     }
-  ]
+  ],
+  "astra": {
+    "models": [
+      {
+        "id": "gpt-6-astra",
+        "version": "6.0",
+        "released": "2026-09-03",
+        "source": "https://openai.com/index/gpt-6-astra/",
+        "run_dir": "runs/v4/openai-gpt-6-astra-codex"
+      },
+      {
+        "id": "gpt-6.2-astra",
+        "version": "6.2",
+        "released": "2026-11-17",
+        "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+        "run_dir": "runs/v4/openai-gpt-6-2-astra-codex"
+      },
+      {
+        "id": "gpt-6.3-astra",
+        "version": "6.3",
+        "released": "2026-12-11",
+        "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
+        "run_dir": "runs/v4/openai-gpt-6-3-astra-codex"
+      }
+    ],
+    "tasks": [
+      {
+        "size": 6,
+        "index": 0,
+        "id": "620193b82c2f6c79",
+        "trials": [
+          {
+            "output": 1545,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 1427,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 926,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          }
+        ]
+      },
+      {
+        "size": 6,
+        "index": 1,
+        "id": "59f11620d4c1de1a",
+        "trials": [
+          {
+            "output": 1760,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 946,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 810,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          }
+        ]
+      },
+      {
+        "size": 8,
+        "index": 0,
+        "id": "3efafad38f175c9f",
+        "trials": [
+          {
+            "output": 3481,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 1369,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 1498,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          }
+        ]
+      },
+      {
+        "size": 8,
+        "index": 1,
+        "id": "54069486ff8db50d",
+        "trials": [
+          {
+            "output": 3871,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 1510,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 1486,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          }
+        ]
+      },
+      {
+        "size": 12,
+        "index": 0,
+        "id": "749d85be8a587f5b",
+        "trials": [
+          {
+            "output": 9173,
+            "within_budget": false,
+            "capped": true,
+            "exact": true
+          },
+          {
+            "output": 2837,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 5266,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          }
+        ]
+      },
+      {
+        "size": 12,
+        "index": 1,
+        "id": "2fa01400b96afba4",
+        "trials": [
+          {
+            "output": 9333,
+            "within_budget": false,
+            "capped": true,
+            "exact": true
+          },
+          {
+            "output": 3671,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 6821,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          }
+        ]
+      },
+      {
+        "size": 16,
+        "index": 0,
+        "id": "0eddfd0283a70b2c",
+        "trials": [
+          {
+            "output": 21761,
+            "within_budget": false,
+            "capped": true,
+            "exact": true
+          },
+          {
+            "output": 8152,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 7992,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          }
+        ]
+      },
+      {
+        "size": 16,
+        "index": 1,
+        "id": "cf2da117695dd14a",
+        "trials": [
+          {
+            "output": 12501,
+            "within_budget": false,
+            "capped": true,
+            "exact": true
+          },
+          {
+            "output": 5642,
+            "within_budget": true,
+            "capped": false,
+            "exact": true
+          },
+          {
+            "output": 12637,
+            "within_budget": false,
+            "capped": true,
+            "exact": true
+          }
+        ]
+      }
+    ],
+    "trend": {
+      "sizes": [
+        11.668528,
+        16.661156,
+        15.329126
+      ],
+      "typical_output": [
+        5513.032798,
+        2458.977528,
+        2970.173877
+      ],
+      "exponent": 2.266715,
+      "count": 8,
+      "span_days": 99,
+      "backtest_output": 1899.113996,
+      "projections": [
+        {
+          "days": 30,
+          "date": "2027-01-10",
+          "flat": 16.661156,
+          "half": 17.58502,
+          "full": 18.560112,
+          "omit_one": [
+            17.956874,
+            19.110563
+          ]
+        },
+        {
+          "days": 60,
+          "date": "2027-02-09",
+          "flat": 16.661156,
+          "half": 18.560112,
+          "full": 20.675503,
+          "omit_one": [
+            19.914156,
+            21.499966
+          ]
+        },
+        {
+          "days": 90,
+          "date": "2027-03-11",
+          "flat": 16.661156,
+          "half": 19.589274,
+          "full": 23.031994,
+          "omit_one": [
+            22.018548,
+            24.188117
+          ]
+        }
+      ]
+    }
+  }
 }

@@ -1,0 +1,64 @@
+{
+  "accuracy": 0.4375,
+  "by_size": {
+    "12": {
+      "accuracy": 1.0,
+      "correct": 2,
+      "n": 2
+    },
+    "16": {
+      "accuracy": 0.5,
+      "correct": 1,
+      "n": 2
+    },
+    "19": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "n": 2
+    },
+    "24": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "n": 2
+    },
+    "25": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "n": 2
+    },
+    "32": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "n": 2
+    },
+    "6": {
+      "accuracy": 1.0,
+      "correct": 2,
+      "n": 2
+    },
+    "8": {
+      "accuracy": 1.0,
+      "correct": 2,
+      "n": 2
+    }
+  },
+  "completion_rate": 1.0,
+  "correct": 7,
+  "cost_known": true,
+  "input_tokens": 35448,
+  "median_latency_ms": 274503,
+  "missing": 0,
+  "n": 18,
+  "output_capped": 9,
+  "output_tokens": 290611,
+  "p95_latency_ms": 1193123,
+  "reasoning_tokens": 289873,
+  "scoring_version": "4.0",
+  "status_counts": {
+    "correct": 7,
+    "provider_error": 2,
+    "wrong": 9
+  },
+  "total_cost_usd": 11.908024000000001,
+  "total_tokens": 326059
+}

@@ -196,7 +196,10 @@ def read_run(path: Path, *, publish: bool = False) -> dict:
     return {
         "model": {k: model[k] for k in ("key", "name", "lab", "model", "provider")},
         "effort": effort,
-        "effort_verified": bool(valid and actual[effort] == valid),
+        # Providers can echo the requested effort even on a rejected request.
+        # Check every graded response, keeping the full metadata audit above.
+        "effort_verified": bool(valid)
+        and all(p.model_info.get("thinkingLevel") == effort for p in predictions if not p.is_infra),
         "finished_at": meta.get("finished_at"),
         "seed": seed,
         "status": meta["status"],
@@ -219,7 +222,12 @@ def read_run(path: Path, *, publish: bool = False) -> dict:
         "cost_usd": summary.total_cost_usd,
         "cost_known": summary.cost_known,
         "cost_basis": basis,
-        "cost_partial": any(p.attempts > 0 and prediction_cost(p) is None for p in predictions),
+        # A priced retry can replace a timeout that had no final usage report.
+        "cost_partial": any(
+            (p.attempts > 0 and prediction_cost(p) is None)
+            or (p.attempts > 1 and p.usage.get("retryCostUSD") is None)
+            for p in predictions
+        ),
         "by_size": {
             str(n): {"correct": good, "valid": k, "fitted": fit.fitted[n]}
             for n, (good, k) in sorted(counts.items())

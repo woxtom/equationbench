@@ -9,13 +9,13 @@ import platform
 import re
 import subprocess
 import threading
-import time
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from itertools import islice
 from pathlib import Path
+from time import sleep
 from typing import Callable
 
 from . import (
@@ -426,7 +426,7 @@ def _run_benchmark(config: RunConfig) -> RunResult:
             sleep_for = min(30.0, 2.0**attempt)
             if kind == "rate_limit":
                 sleep_for = max(sleep_for, 5.0)
-            time.sleep(sleep_for)
+            sleep(sleep_for)
         if last is None:
             # Preserve earlier failures if the limit was reached before retry.
             return cached or _prediction_from_error(

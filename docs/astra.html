@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astra over time · EquationBench Linear</title>
+<meta name="description" content="Compare three Astra releases on the same dense linear systems and explore conditional projections under a fixed token budget.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --panel:#f6f8fa;
+    --accent:#0969da; --slow:#8250df; --over:#9a4100; --fade:#ddf4ff;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{--bg:#0d1117;--fg:#e6edf3;--muted:#a2abb6;--line:#30363d;--panel:#151b23;
+      --accent:#58a6ff;--slow:#bc8cff;--over:#ffb76d;--fade:#142941}
+  }
+  * {box-sizing:border-box}
+  body {margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  main {max-width:1000px;margin:auto;padding:38px 20px 72px}
+  a {color:var(--accent);text-decoration:none}
+  a:hover {text-decoration:underline}
+  nav,footer {display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+  h1 {font-size:31px;line-height:1.25;letter-spacing:-.02em;margin:26px 0 8px}
+  h2 {font-size:20px;line-height:1.3;margin:38px 0 9px}
+  p {max-width:77ch;margin:0 0 14px}
+  .lede {color:var(--muted);font-size:17px}
+  .small,footer,details {font-size:14px;color:var(--muted)}
+  .wrap {overflow:auto;border:1px solid var(--line);border-radius:8px;margin:18px 0 12px}
+  table {border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+  td,th {text-align:right;white-space:nowrap;padding:11px 14px;border-bottom:1px solid var(--line)}
+  td:first-child,th:first-child {text-align:left}
+  thead th {color:var(--muted);font-size:12px;font-weight:600;background:var(--panel);letter-spacing:.035em;text-transform:uppercase}
+  tbody tr:last-child>* {border-bottom:none}
+  tbody tr:hover {background:var(--panel)}
+  td strong {font-weight:650}
+  .over {color:var(--over)}
+  .date-under {display:none}
+  small {font-size:12px;font-weight:400;color:var(--muted)}
+  .projection {border-block:1px solid var(--line);padding:18px 0 10px;margin:18px 0 14px}
+  .toolbar {display:flex;justify-content:space-between;align-items:center;gap:13px;flex-wrap:wrap}
+  .toolbar span {font-size:14px;font-weight:600}
+  .controls {display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  button {background:var(--bg);border:0;color:var(--muted);padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;border-right:1px solid var(--line)}
+  button:last-child {border-right:none}
+  button[aria-pressed=true] {background:var(--fade);color:var(--accent);font-weight:600}
+  button:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+  svg {width:100%;display:block;overflow:visible;color:var(--fg);font-variant-numeric:tabular-nums}
+  .cases {display:flex;gap:14px;justify-content:space-around;flex-wrap:wrap;margin:6px 0 16px;color:var(--muted);font-size:14px}
+  .cases b {margin-left:6px;font-size:18px;font-variant-numeric:tabular-nums}
+  .full {color:var(--accent)}
+  .half {color:var(--slow)}
+  summary {cursor:pointer;color:var(--accent);margin:15px 0}
+  footer {margin-top:38px;border-top:1px solid var(--line);padding-top:16px}
+  @media(max-width:600px){
+    main {padding:24px 14px 56px}
+    td,th {padding:9px 8px}
+    thead th {font-size:11px;white-space:normal;line-height:1.3}
+    #summary td,#summary th, #releases thead th {padding:9px 6px}
+    #releases tr>:nth-child(5) {display:none}
+    .date-under {display:block;font-weight:400;font-size:11px;color:var(--muted)}
+    table {font-size:13px}
+    .cases {font-size:12px;gap:8px;justify-content:space-between}
+    .cases b {display:block;margin:0}
+    h1 {font-size:27px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">← EquationBench Linear</a><a href="#trials">Every matrix</a><a href="#projection">Projections</a></nav>
+  <h1>Astra over time</h1>
+  <p class="lede">How much can each model solve in 8,192 output tokens? We gave three Astra releases the same eight systems, with high reasoning effort and no tools on Pi’s Codex route.</p>
+  <p id="status" role="status">Loading verified results…</p>
+  <article id="results" hidden>
+    <p id="paired"></p>
+    <div class="wrap">
+      <table id="releases" aria-label="Matched tasks and adaptive results">
+        <thead><tr><th>Astra</th><th>In budget</th><th>Exact</th><th>Typical output</th><th>Release</th><th>EQB¹</th></tr></thead>
+        <tbody id="summary"></tbody>
+      </table>
+    </div>
+    <p class="small">Exact includes correct vectors returned over budget. Typical output is the geometric mean of generated tokens on common exact answers, including reported reasoning. Release dates link to OpenAI announcements.</p>
+    <p class="small">¹ EQB uses each model’s adaptive search. Ranges and inequalities show unranked bounds. A dagger in this column marks a tentative score awaiting confirmation.</p>
+    <section id="projection">
+      <h2>How far could the frontier move?</h2>
+      <p id="description"></p>
+      <p class="small">This chart estimates the matrix dimension where a typical exact answer uses 8,192 tokens. EQB also requires reliable performance on smaller systems. Only the leaderboard assigns a score.</p>
+      <div class="projection">
+        <div class="toolbar"><span>Estimated dimension at the token budget</span><div class="controls" id="controls" role="group" aria-label="Days after the last release"></div></div>
+        <div id="trend"></div>
+        <div id="cases" class="cases" aria-live="polite"></div>
+      </div>
+      <p id="forecast"></p>
+      <p id="check"></p>
+      <p class="small" id="caution"></p>
+      <details>
+        <summary>Calculation and assumptions</summary>
+        <p id="fit"></p>
+        <p>We fit log output tokens against log dimension with a common slope and a separate intercept per release. The intersection with 8,192 gives each plotted estimate. Values above 16 extrapolate past the largest shared matrix.</p>
+        <p>For the forward scenarios we track the best fitted dimension available by each release. From the last release, we hold that best value flat or extend half or all of its average log growth per day since September 3. The dashed paths assume a future model is available at the chosen horizon. They do not predict launch dates.</p>
+        <p>The historical check uses token counts directly. It extends the change in log typical output over the first 75 days by 24 days and compares that estimate with 6.3. These observations were collected on the current routes, so changes since launch may affect them.</p>
+      </details>
+    </section>
+    <section id="trials">
+      <h2>Output tokens on each matrix</h2>
+      <p class="small">Every cell uses the same prompt as the other cells in its row. A dagger marks a reply that hit a length limit or exceeded the budget. A cross marks an incorrect vector. A dash means the measurement is missing.</p>
+      <div class="wrap"><table aria-label="Output tokens for each shared matrix">
+        <thead><tr><th>Matrix</th><th>Astra 6.0</th><th>Astra 6.2</th><th>Astra 6.3</th></tr></thead>
+        <tbody id="responses"></tbody>
+      </table></div>
+      <p class="small">The first and second matrices use indices 0 and 1 at dimensions 6, 8, 12 and 16, drawn from the v4 public seed. We keep every available response on these tasks. Cost and model-specific search paths are available in the full receipts.</p>
+    </section>
+  </article>
+  <footer><a href="./">Full leaderboard</a><a href="data/leaderboard.json">Data and calculations</a><a href="https://github.com/woxtom/equationbench/blob/main/docs/methodology.md#astra-release-comparison">Method</a><a href="https://github.com/woxtom/equationbench/blob/main/src/equationbench/astra.py">Analysis code</a><a href="https://help.openai.com/en/articles/9624314-model-release-notes">OpenAI release notes</a></footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const fmt = x => Math.round(x).toLocaleString("en-US");
+const fixed = x => x.toFixed(1);
+const labelDate = iso => new Date(iso).toLocaleDateString("en-US", {month:"short",day:"numeric",timeZone:"UTC"});
+const eqb = row => {
+  if (row.rankable) return row.score;
+  const [lo, hi] = row.score_bounds;
+  if (lo == null) return hi == null ? "—" : "≤" + hi;
+  return hi == null ? "≥" + lo : lo === hi ? lo + "†" : lo + "–" + hi;
+};
+function plot(models, trend, scenario) {
+  const host = get("trend");
+  const width = Math.max(315, Math.min(host.clientWidth || 860, 960)), height=286;
+  const small = width < 560;
+  const left=38, right=width-40, top=27, bottom=height-55;
+  const days = models.map(m=>(Date.parse(m.released)-Date.parse(models[0].released))/86400000);
+  const start = days[2], end=start+scenario.days;
+  const step = Math.max(1,Math.ceil(scenario.full/6));
+  const max = Math.ceil((scenario.full+0.75)/step)*step;
+  const X = day => left + (right-left)*day/end;
+  const Y = n => bottom - (bottom-top)*n/max;
+  const caption = (x,y,t,fill="var(--muted)",align="middle") => `<text x="${x}" y="${y}" font-size="12" fill="${fill}" text-anchor="${align}">${t}</text>`;
+  const segment = (a,b,c,d,color="var(--line)",w=1,dash="")=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+  let shapes = `<rect x="${X(start)}" y="${top}" width="${right-X(start)}" height="${bottom-top}" fill="var(--panel)"/>`;
+  for(let n=0;n<=max;n+=step){
+    shapes += segment(left,Y(n),right,Y(n)) + caption(left-10,Y(n)+4,n,"var(--muted)","end");
+  }
+  shapes += segment(X(start),top,X(start),bottom,"var(--muted)",1,"3 4");
+  const sizes=trend.sizes;
+  const best=Math.max(...sizes);
+  const peak=sizes.indexOf(best);
+  for(let i=1;i<3;i++) shapes+=segment(X(days[i-1]),Y(sizes[i-1]),X(days[i]),Y(sizes[i]),"var(--fg)",2);
+  if(peak!==2) shapes+=segment(X(days[peak]),Y(best),X(start),Y(best),"var(--muted)",1,"3 3");
+  for(const [key,tone] of [["flat","muted"],["half","slow"],["full","accent"]]){
+    const value=scenario[key];
+    const color=`var(--${tone})`;
+    shapes+=segment(X(start),Y(best),right,Y(value),color,2,"5 4");
+    shapes+=`<circle cx="${right}" cy="${Y(value)}" r="3.8" fill="${color}"/>`;
+  }
+  for(let i=0;i<3;i++){
+    const x=X(days[i]),y=Y(sizes[i]);
+    const dy=i===2 && peak!==2?21:-11;
+    shapes+=`<circle cx="${x}" cy="${y}" r="4.6" stroke="var(--bg)" stroke-width="2" fill="var(--fg)"/>`;
+    shapes+=caption(x,y+dy,fixed(sizes[i]),"var(--fg)");
+    shapes+=caption(x,bottom+20,models[i].version,"var(--fg)");
+    if (!small) shapes+=caption(x,bottom+39,labelDate(models[i].released));
+  }
+  shapes+=caption(right,bottom+20,"+"+scenario.days+"d","var(--accent)");
+  if(!small) shapes+=caption(right,bottom+39,labelDate(scenario.date));
+  host.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Estimated sizes ${sizes.map(fixed).join(', ')}. Projections for ${scenario.date} range from ${fixed(scenario.flat)} to ${fixed(scenario.full)}.">${shapes}</svg>`;
+}
+function render(data){
+  const {models,tasks,trend} = data.astra;
+  const matched = tasks.filter(t=>t.trials.every(v=>v));
+  get("summary").innerHTML=models.map((m,j)=>{
+    const current=data.rows.find(r=>r.run_dir===m.run_dir);
+    const values=matched.map(t=>t.trials[j]);
+    const count=k=>values.filter(v=>v[k]).length+"/"+values.length;
+    const out=trend ? fmt(trend.typical_output[j]) : "—";
+    return `<tr><th scope="row"><a href="https://github.com/woxtom/equationbench/tree/main/${encodeURI(m.run_dir)}">${m.version}</a><a class="date-under" href="${m.source}">${labelDate(m.released)}</a></th><td><strong>${count('within_budget')}</strong></td><td>${count('exact')}</td><td>${out}</td><td><a href="${m.source}">${labelDate(m.released)}, ${m.released.slice(0,4)}</a></td><td>${eqb(current)}</td></tr>`;
+  }).join("");
+  get("responses").innerHTML=tasks.map(t=>`<tr><th title="${t.id}" scope="row">${t.size}×${t.size} <small>#${t.index+1}</small></th>${t.trials.map(v=>{
+    if(!v) return "<td>—</td>";
+    const capped = v.capped;
+    return `<td class="${v.within_budget ? '' : 'over'}">${fmt(v.output)}${capped?'†':''}${v.exact?'':' ×'}</td>`;
+  }).join("")}</tr>`).join("");
+  get("status").hidden=true;
+  get("results").hidden=false;
+  if(!trend) { get("projection").hidden=true; return; }
+  const [a,b,c]=trend.typical_output;
+  const exact=matched.filter(t=>t.trials.every(v=>v.exact));
+  const fewer=(i,j)=>exact.filter(t=>t.trials[i].output<t.trials[j].output).length;
+  get("paired").textContent=`Of the ${exact.length} systems all three solved exactly, Astra 6.2 used fewer tokens on ${fewer(1,2)} and Astra 6.3 on ${fewer(2,1)} in their head-to-head comparison.`;
+  const delta=(newValue,oldValue)=>Math.abs(newValue/oldValue-1)<0.005
+    ? "about as many tokens as"
+    : (Math.abs(newValue/oldValue-1)*100).toFixed(0)+"% "+(newValue<oldValue?"fewer":"more")+" tokens than";
+  get("description").textContent=`Across ${trend.count} common exact answers, 6.2 typically used ${delta(b,a)} 6.0. On the same tasks, 6.3 used ${delta(c,b)} 6.2. The first two releases were 75 days apart. The next gap was 24 days.`;
+  get("fit").textContent=`The analysis uses ${trend.count} of ${tasks.length} tasks. It includes over-budget exact replies. In this sample a doubling of dimension multiplies typical output by about ${fixed(2**trend.exponent)}.`;
+  get("check").textContent=`Extending the 6.0 to 6.2 trend for another 24 days would have predicted ${fmt(trend.backtest_output)} tokens for 6.3. Its actual geometric mean was ${fmt(c)}, ${delta(c,trend.backtest_output)} predicted. Three releases are too few for a reliable long-term forecast.`;
+  let chosen=trend.projections[2];
+  function display(){
+    for(const btn of get("controls").children) btn.setAttribute("aria-pressed", String(Number(btn.value)===chosen.days));
+    plot(models,trend,chosen);
+    get("cases").innerHTML=[["flat","No change"],["half","Half pace"],["full","Full pace"]].map(([key,label])=>`<span class="${key}">${label} <b>${fixed(chosen[key])}</b></span>`).join("");
+    get("forecast").textContent=`If progress continued at the pace observed over ${trend.span_days} days, the estimated dimension would rise from ${fixed(chosen.flat)} to ${fixed(chosen.full)} by ${labelDate(chosen.date)}, ${chosen.date.slice(0,4)}. The dashed lines start at the best estimate available when 6.3 launched.`;
+    const range=chosen.omit_one;
+    get("caution").textContent=(range?`Omitting one matrix at a time moves the full-pace projection between ${fixed(range[0])} and ${fixed(range[1])}. `:"")+"This range reflects prompt sensitivity alone. Model variability and future release quality remain unknown. All estimates above 16 extrapolate beyond the shared sample.";
+  }
+  for(const p of trend.projections){
+    const button=document.createElement("button");
+    button.type="button"; button.value=p.days; button.textContent="+"+p.days+" days";
+    button.addEventListener("click",()=>{chosen=p;display()});
+    get("controls").appendChild(button);
+  }
+  display();
+  window.addEventListener("resize",()=>plot(models,trend,chosen));
+}
+fetch("data/leaderboard.json",{cache:"no-cache"}).then(r=>{
+  if(!r.ok)throw Error("missing leaderboard");
+  return r.json();
+}).then(data=>{
+  if(!data.astra)throw Error("missing comparison");
+  render(data);
+}).catch(()=>{
+  get("status").textContent="The Astra comparison is unavailable. The leaderboard and raw data are linked above and below.";
+  get("status").hidden=false;
+});
+</script>
+</body>
+</html>

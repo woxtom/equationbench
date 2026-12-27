@@ -1,0 +1,95 @@
+{
+  "aborted_reason": "billing: Codex error: The usage limit has been reached",
+  "actual_thinking_levels": {
+    "high": 18
+  },
+  "benchmark": "EquationBench",
+  "config": {
+    "concurrency": 4,
+    "max_cost": 20.0,
+    "notes": "",
+    "retries": 0,
+    "system_prompt": "You are solving EquationBench, a closed-book benchmark of exactly verifiable\nmathematical problems. Tools, code execution, and external resources are not\navailable. Work exactly: do not round, approximate, or guess.\n\nYour response may contain reasoning. It must end with a single JSON object\ncontaining the final answer. Do not put anything after that JSON object. The\nanswer must be exact; the benchmark parses and compares it symbolically or as\nan exact integer/rational.",
+    "thinking_requested": "high",
+    "timeout": 4200.0
+  },
+  "dataset": {
+    "dataset_sha256": "2ea64add8f24641acced5a8346921e1fba6a41a1c76070c1fa732b222b0aaf0e",
+    "manifest": {
+      "dataset_sha256": "2ea64add8f24641acced5a8346921e1fba6a41a1c76070c1fa732b222b0aaf0e",
+      "name": "capacity",
+      "output_budget": 8192,
+      "seed": 20261226,
+      "sizes": {
+        "12": 2,
+        "16": 2,
+        "19": 2,
+        "20": 2,
+        "24": 2,
+        "25": 2,
+        "32": 2,
+        "6": 2,
+        "8": 2
+      },
+      "version": "v4"
+    },
+    "name": "capacity",
+    "path": "generated",
+    "selected_tasks": [
+      "620193b82c2f6c79",
+      "59f11620d4c1de1a",
+      "3efafad38f175c9f",
+      "54069486ff8db50d",
+      "749d85be8a587f5b",
+      "2fa01400b96afba4",
+      "0eddfd0283a70b2c",
+      "cf2da117695dd14a",
+      "b850e2cb4ca3db9a",
+      "86ab342685076108",
+      "55b41961d8edbc4f",
+      "28375bb7985dae5e",
+      "33e0ee0df098f585",
+      "8425fc4bedc0069d",
+      "93626dce968e3c43",
+      "3c8abb97bcf69343",
+      "9edca4a7c8194027",
+      "5391e1cac05164b7"
+    ]
+  },
+  "dataset_version": "v4",
+  "environment": {
+    "git_revision": "v3.1-linear-2-gaebc59dc5bc0a44475ea6c350f8c9dc36d91ff82-dirty",
+    "platform": "Linux-7.3.10-arch1-1-x86_64-with-glibc2.44",
+    "python": "3.12.13"
+  },
+  "finished_at": "2026-12-27T06:14:42+00:00",
+  "generator_version": "4.0.0",
+  "model": {
+    "api_key_env": null,
+    "base_url": null,
+    "color": "#a855f7",
+    "division": "standard",
+    "enabled": true,
+    "extra": {},
+    "key": "openai-gpt-6-3-astra-codex",
+    "lab": "OpenAI",
+    "max_output_tokens": null,
+    "model": "gpt-6.3-astra",
+    "name": "GPT-6.3 Astra (Codex)",
+    "notes": "Pi Codex OAuth route. Costs use Pi estimates.",
+    "price_input": null,
+    "price_output": null,
+    "provider": "openai-codex",
+    "provider_kind": "pi",
+    "thinking": "high"
+  },
+  "n_existing_at_start": 16,
+  "n_predictions": 18,
+  "n_selected": 18,
+  "prompt_fingerprint": "a00a9e3f7543ce3ea1fe1922a4335de63444f7d53aee946756c57db13914f8bd",
+  "prompt_version": "1.0",
+  "run_id": "20261226T121615Z-openai-gpt-6-3-astra-codex-a032ed50",
+  "started_at": "2026-12-26T12:16:15+00:00",
+  "status": "aborted",
+  "system_prompt_sha256": "cc2c4ac01001bcc14d3e5167c7a5f46fdc4f3a00ac5db0708968b48952d807bb"
+}

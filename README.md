@@ -4,7 +4,7 @@ How large a dense linear system can a language model solve exactly within an out
 
 **EQB is a matrix dimension.** At 40, a model has to solve all three independent 32×32 systems and at least one of three 40×40 systems. A score of 40 means the fitted chance of passing that challenge is at least 50% and falls below 50% at 41. A lucky large solve alone cannot establish capacity.
 
-[Live leaderboard](https://woxtom.github.io/equationbench/) · [Results by size](docs/leaderboard.md) · [Method](docs/methodology.md) · [CSV](data/leaderboard.csv) · [JSON](data/leaderboard.json)
+[Live leaderboard](https://woxtom.github.io/equationbench/) · [Astra progress and projections](https://woxtom.github.io/equationbench/astra.html) · [Results by size](docs/leaderboard.md) · [Method](docs/methodology.md) · [CSV](data/leaderboard.csv) · [JSON](data/leaderboard.json)
 
 ## Results
 
@@ -20,6 +20,9 @@ How large a dense linear system can a language model solve exactly within an out
 | 7 | [DeepSeek V4.1 Flash 1214](https://github.com/woxtom/equationbench/tree/main/runs/v4/deepseek-v4-1-flash-opencode-go) | opencode-go | max | 5 | 5 | 13/22 | 180,967 | ≈$0.104 |
 | 7 | [Hy4 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/hy4-flash) | opencode-go | high | 5 | 5–7 | 14/22 | 295,347 | ≈$0.081 |
 | 9 | [Kimi K3.2 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/kimi-k3-2-flash-low) | opencode-go | low | 4 | 4 | 14/26 | 383,946 | ≈$0.448 |
+| — | [GPT-6 Astra (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/v4/openai-gpt-6-astra-codex) | openai-codex | high | 11† | 10–15 | 9/14 | 111,106 | ≈$5.066 |
+| — | [GPT-6.2 Astra (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/v4/openai-gpt-6-2-astra-codex) | openai-codex | high | ≥16 | — | 8/8 | 32,979 | ≈$1.082 |
+| — | [GPT-6.3 Astra (Codex)](https://github.com/woxtom/equationbench/tree/main/runs/v4/openai-gpt-6-3-astra-codex) | openai-codex | high | 16–23 | — | 7/18 | 326,059 | ≈$11.908* |
 | — | [Kimi K3.2 Flash](https://github.com/woxtom/equationbench/tree/main/runs/v4/kimi-k3-2-flash) | opencode-go | max | 6–7 | — | 16/22 | 183,326 | ≈$0.208 |
 <!-- leaderboard:end -->
 

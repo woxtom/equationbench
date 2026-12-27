@@ -50,3 +50,20 @@ A ranked row requires the public seed, full coverage, a finished batch, an adjac
 **One flip** is a sensitivity check. Hold the observed matrices fixed, reverse one valid success or failure, refit and recompute the crossing. Display the outermost bounds over all such changes and the original fit. An open side stays open. This check does not rerun the adaptive policy or give statistical confidence coverage. Six trials per boundary size can leave substantial sampling uncertainty. Treat small gaps cautiously, even if the displayed range is narrow.
 
 Independence and a decreasing solve rate are modeling assumptions. Similar generated matrices, changing provider backends, prompt familiarity and the choice of public seed can affect results. The benchmark tests this particular exact-arithmetic task. It cannot establish general mathematical ability.
+
+## Astra release comparison
+
+The [comparison page](https://woxtom.github.io/equationbench/astra.html) pairs GPT‑6 Astra, GPT‑6.2 Astra and GPT‑6.3 Astra by regenerated task ID. It fixes the provider to `openai-codex`, the effort to high, and the sample to indices 0 and 1 at dimensions 6, 8, 12 and 16. These are the opening batches on the upward search path. The comparison leaves the official EQB calculation unchanged.
+
+We use the announcement dates of [GPT‑6](https://openai.com/index/gpt-6-astra/), [GPT‑6.2](https://openai.com/index/introducing-gpt-6-2-astra-sol/) and [GPT‑6.3](https://openai.com/index/introducing-gpt-6-3-astra/) as the time axis. The first interval spans 75 days, and the second spans 24 days. These are retrospective measurements on the versions served during testing. They cannot establish how each endpoint behaved on its release day.
+
+For efficiency estimates we keep matrices for which all three returned the exact vector, including answers that exceeded the token allowance. The table reports both exact and within-budget results. On these common exact responses we fit a shared power law by ordinary least squares with one intercept per model.
+
+```text
+log(output tokens) = intercept[model] + slope × log(dimension)
+dimension at budget = exp((log(8192) − intercept[model]) / slope)
+```
+
+The fit describes typical output demand. It makes no assertion about the chance of passing the two-part challenge. Its estimates above dimension 16 extrapolate beyond the paired prompts.
+
+For a historical check, let T₀, T₂ and T₃ be the geometric means of output tokens on that same sample. Extrapolating the first interval gives T₂ × (T₂ / T₀)^(24/75) for comparison with T₃. The projection uses the best fitted dimension B across all three releases and the initial fitted dimension A. At a horizon of d days from December 11, 2026, its scenarios are B × (B / A)^(r × d / 99), with r set to 0, 0.5 or 1. Repeating the calculation while omitting each matrix in turn illustrates sensitivity to the sample. Three releases give only two intervals, so the scenarios cannot support calibrated probabilities or a prediction of the next release date.

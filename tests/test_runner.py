@@ -149,7 +149,7 @@ class _ScriptedProvider:
 def sleeps(monkeypatch):
     """Record requested backoff delays instead of actually sleeping."""
     recorded: list[float] = []
-    monkeypatch.setattr("equationbench.runner.time.sleep", recorded.append)
+    monkeypatch.setattr("equationbench.runner.sleep", recorded.append)
     return recorded
 
 

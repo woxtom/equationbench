@@ -23,7 +23,7 @@ verify: lint test smoke leaderboard-check
 
 site: leaderboard-check
 	mkdir -p site/data
-	cp docs/index.html docs/leaderboard.md docs/methodology.md site/
+	cp docs/index.html docs/astra.html docs/leaderboard.md docs/methodology.md site/
 	cp data/leaderboard.json data/leaderboard.csv site/data/
 
 clean:
